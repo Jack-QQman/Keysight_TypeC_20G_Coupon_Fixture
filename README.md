@@ -2,7 +2,7 @@
 
 針對 **DisplayPort 2.1 UHBR20（20 Gbps/lane）** 與 **USB4 Gen3（20 Gbps/lane）** 實體層除錯所規劃的自製 Type-C Pass-through 量測治具（Coupon Fixture），目標是在 **Source ↔ Sink 實際連線進行 Link Training 的案發現場**，搭配現有 **Keysight MX0025A（25 GHz）＋ MX0105A（21 GHz 差動 SMA）** 主動探棒系統，以最低干擾擷取高速波形與 Sideband 觸發訊號。
 
-> **目前階段**：架構定案與 3D 概念設計完成（`v0.2`），待開立獨立 KiCad 10 專案進行原理圖與 6 層 PCB Layout。  
+> **目前階段**：架構定案與單檔 3D 概念設計完成（`v0.3`），待開立獨立 KiCad 10 專案進行原理圖與 6 層 PCB Layout。  
 > **既有參考原型**：本設計沿用 [Jack-QQman/PCB_DPC_Fixture](https://github.com/Jack-QQman/PCB_DPC_Fixture) 內已完成實板驗證的 `04_Direct_Board`（`B04 R2P Thru` 公對母直通板）連接器 Footprint 與 6 層 1.6 mm 疊構規格。
 
 ---
@@ -15,8 +15,7 @@
 ├── docs/
 │   └── 設計討論與架構評估_v0.1.md              # 完整工程討論紀錄、阻抗計算、料表選型與避坑清單
 ├── 3d_concept/
-│   ├── typec_coupon_3d_v0.1.html              # 互動 3D（v0.1）：路線 A vs 路線 B 接法對比（瀏覽器直開）
-│   └── route_b_4lane_3d_concept_v0.2.html     # 互動 3D（v0.2）：B04 改版 4 對全拉 8-SMA 後掠雙翼概念
+│   └── TypeC_20G_RouteB_Coupon_3D_v0.3.html   # 單檔整合互動 3D（v0.3）：路線 B 4 對全拉 L3/L4 鏡像全等長（零依賴直開）
 └── reference/
     ├── 01_LeCroy_TF-USB-C-HS_Coupon.png       # 參考對標：Teledyne LeCroy USB-C / USB4 Coupon
     ├── 02_Keysight_MX0025A_25GHz_Amp.png      # 現有儀器：Keysight MX0025A 25 GHz 探棒放大器
@@ -50,10 +49,9 @@
 
 ## 互動 3D 概念檔使用方式
 
-下載或 Clone 本專案後，直接以 Chrome / Safari / Edge 開啟下列檔案即可 360° 互動操作（支援淺色 / 深色主題切換與 `v0.1` / `v0.2` Release Note 檢視）：
+下載或 Clone 本專案後，直接以 Chrome / Safari / Edge 開啟下列**零外部依賴單檔 HTML** 即可離線 360° 互動操作（支援 `TX1/RX1/RX2/TX2` 掛載切換、`R_tap` 200 Ω / 450 Ω 聯動、6 層疊構爆炸、淺／深色主題切換與 `v0.1`–`v0.3` Release Note 檢視）：
 
-- `3d_concept/typec_coupon_3d_v0.1.html`：路線 A（`MX0100A` 直焊）與路線 B（電阻 Tap + `MX0105A`）結構對比
-- `3d_concept/route_b_4lane_3d_concept_v0.2.html`：基於 `04_Direct_Board` 改版的 4 對全拉 8-SMA 後掠雙翼 3D 概念與 6 層疊構爆炸檢視
+- `3d_concept/TypeC_20G_RouteB_Coupon_3D_v0.3.html`：路線 B｜4 對全拉 8-SMA 後掠雙翼 ＋ `L3/L4` 上下鏡像 34.0 mm 全等長互動 3D 設計
 
 ---
 
@@ -63,7 +61,7 @@
 - [x] 路線 A vs 路線 B 頻域阻抗與 SNR 評估
 - [x] 盤點 `PCB_DPC_Fixture` (`04_Direct_Board`) 與 6 層 1.6 mm 疊構相容性
 - [x] 互動 3D 概念設計（`v0.1` 雙路線對比、`v0.2` 4 對全拉後掠雙翼）與 `L3/L4` 鏡像等長修正分析
-- [ ] （可選）`v0.3` 互動 3D 更新：呈現 `L3/L4` 上下鏡像 8 條全等長佈局
+- [x] `v0.3` 單檔整合互動 3D：呈現 `L3/L4` 上下鏡像 8 條全等長佈局與 `R_tap` 即時參數聯動
 - [ ] 建立獨立 KiCad 10 專案，鎖定 SMA 型號並完成原理圖改造
 - [ ] 6 層 PCB Layout（85 Ω 主線 + 零 Stub $R_{\text{tap}}$ + Anti-pad + 8 條全等長 50 Ω 穿線 + VNA 校準線）
 - [ ] SI / DRC / DFM 檢查、Gerber / BOM 輸出與打樣量測驗證

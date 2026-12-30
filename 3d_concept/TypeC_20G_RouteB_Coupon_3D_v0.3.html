@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Type-C 20G 路線 B Coupon 治具｜互動 3D 接法設計 v0.3</title>
+  <style>
+    :root {
+      --bg: #0a0f1a;
+      --surface: #111827;
+      --surface-2: #172033;
+      --border: #26334d;
+      --border-soft: #1d283d;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-fg: #ffffff;
+      --accent: #34d399;
+      --accent-2: #e879f9;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+      --canvas-bg: radial-gradient(circle at 50% 42%, #162238 0%, #0b111f 100%);
+    }
+    html.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-fg: #ffffff;
+      --accent: #059669;
+      --accent-2: #a21caf;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --shadow: 0 14px 36px rgba(15, 23, 42, 0.10);
+      --canvas-bg: radial-gradient(circle at 50% 42%, #ffffff 0%, #e8eef6 100%);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+    .app {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 頂部標題與控制列 */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .title-row h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .ver-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 600;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .ver-btn:hover { border-color: var(--primary); }
+    .ver-btn svg { width: 14px; height: 14px; color: var(--primary); flex-shrink: 0; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      gap: 2px;
+    }
+    .seg-label {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--fg); }
+    .seg-btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
+    }
+    .ctrl-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .ctrl-btn:hover { color: var(--fg); border-color: var(--primary); }
+    .ctrl-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    /* 主內容 2 欄佈局 */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    /* 3D 畫布卡片 */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      background: var(--canvas-bg);
+      overflow: hidden;
+    }
+    @media (max-width: 640px) {
+      .stage-wrap { height: 390px; }
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+
+    .overlay-tl {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      pointer-events: none;
+      max-width: calc(100% - 24px);
+    }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(8px);
+      color: var(--fg);
+    }
+    .pill.accent {
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+      color: var(--accent);
+    }
+
+    .overlay-bl {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: none;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 84%, transparent);
+      backdrop-filter: blur(8px);
+    }
+    @media (max-width: 560px) { .overlay-bl { display: none; } }
+
+    .overlay-br {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .view-btn {
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      color: var(--muted);
+      backdrop-filter: blur(8px);
+      transition: all 0.15s;
+    }
+    .view-btn:hover { color: var(--fg); border-color: var(--primary); }
+
+    /* 畫布下方快速重點列 */
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 14px;
+      border-top: 1px solid var(--border-soft);
+      background: var(--surface-2);
+      font-size: 12.5px;
+    }
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 280px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--primary);
+      color: var(--primary-fg);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .footer-metrics {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* 右側工程資訊欄 */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .panel-title span.tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .kpi {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-2);
+    }
+    .kpi .k { font-size: 11px; color: var(--muted); }
+    .kpi .v { font-size: 15px; font-weight: 700; margin-top: 2px; color: var(--fg); }
+    .kpi .v.good { color: var(--accent); }
+    .kpi .v.warn { color: var(--warn); }
+
+    /* 6 層疊構小表 */
+    .stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+    }
+    .stack-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-2);
+    }
+    .stack-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .stack-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+    }
+    .stack-desc { color: var(--muted); font-size: 11.5px; text-align: right; }
+
+    /* 料表清單 */
+    .bom-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12px;
+    }
+    .bom-item {
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-2);
+    }
+    .bom-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 700;
+    }
+    .bom-mpn { color: var(--primary); font-size: 11.5px; }
+    .bom-sub { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+
+    /* Release Note Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(5, 8, 16, 0.72);
+      backdrop-filter: blur(5px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .close-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .close-btn:hover { color: var(--fg); border-color: var(--primary); }
+    .modal-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 12.5px;
+    }
+    .rel-block {
+      border: 1px solid var(--border-soft);
+      background: var(--surface-2);
+      border-radius: 11px;
+      padding: 11px 13px;
+    }
+    .rel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .rel-block ul {
+      margin: 4px 0 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+    .rel-block li { margin-bottom: 4px; }
+    .rel-block strong { color: var(--fg); }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- 頂部工具列 -->
+    <header class="topbar">
+      <div class="title-group">
+        <div class="title-row">
+          <h1>Type-C 20G 路線 B Coupon 治具｜互動 3D 接法設計</h1>
+          <button id="btn-release-note" type="button" class="ver-btn mono" title="點擊查看版本更新歷程與 Release Note">
+            <span>v0.3</span>
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd" />
+            </svg>
+          </button>
+        </div>
+        <div class="subtitle">
+          基於 PCB_DPC_Fixture（04_Direct_Board 6 層 1.6 mm 疊構）｜4 對全拉 8-SMA ＋ L3/L4 上下鏡像全等長 ＋ Keysight MX0105A
+        </div>
+      </div>
+
+      <div class="controls">
+        <!-- 掛載通道切換 -->
+        <div class="seg-group" role="tablist" title="切換 MX0105A 掛載於哪一對 SMA">
+          <span class="seg-label">MX0105A 掛載</span>
+          <button data-lane="TX1" type="button" class="seg-btn mono lane-btn active">TX1</button>
+          <button data-lane="RX1" type="button" class="seg-btn mono lane-btn">RX1</button>
+          <button data-lane="RX2" type="button" class="seg-btn mono lane-btn">RX2</button>
+          <button data-lane="TX2" type="button" class="seg-btn mono lane-btn">TX2</button>
+        </div>
+
+        <!-- R_tap 阻值切換 -->
+        <div class="seg-group" role="tablist" title="切換 0201 翻晶取樣電阻阻值，即時查看反射與衰減權衡">
+          <span class="seg-label">R_tap</span>
+          <button data-rtap="200" type="button" class="seg-btn mono rtap-btn active">200 Ω</button>
+          <button data-rtap="450" type="button" class="seg-btn mono rtap-btn">450 Ω</button>
+        </div>
+
+        <button id="btn-explode" type="button" class="ctrl-btn">6 層爆炸</button>
+        <button id="btn-zoom-tap" type="button" class="ctrl-btn">L3/L4 鏡像特寫</button>
+        <button id="btn-spin" type="button" class="ctrl-btn">自動旋轉</button>
+        <button id="btn-theme" type="button" class="ctrl-btn" title="切換淺色／深色主題">☀ / ☾</button>
+      </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="main-grid">
+
+      <!-- 左側：3D 互動檢視舞台 -->
+      <section class="stage-card">
+        <div id="stage-wrap" class="stage-wrap">
+          <canvas id="canvas3d"></canvas>
+
+          <div class="overlay-tl">
+            <span id="mode-pill" class="pill">MX0105A 掛載：TX1±（左翼頂層 F.Cu → L3 鏡像等長）</span>
+            <span class="pill accent mono">8 條全等長 34.0 mm ± 0.1 mm</span>
+          </div>
+
+          <div class="overlay-bl">
+            <span>拖曳 360° 旋轉</span>
+            <span>•</span>
+            <span>滾輪縮放</span>
+            <span>•</span>
+            <span>點擊 3D 標註點檢視設計細節</span>
+          </div>
+
+          <div class="overlay-br">
+            <button data-view="iso" type="button" class="view-btn">等角</button>
+            <button data-view="top" type="button" class="view-btn">俯視</button>
+            <button data-view="bottom" type="button" class="view-btn">底層</button>
+            <button data-view="side" type="button" class="view-btn">側視</button>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <div class="footer-left">
+            <span id="info-badge" class="badge mono">L3/L4 鏡像</span>
+            <span id="info-text">
+              TX1± 雙線同步經 0201 R_tap 下 L3 走等長蛇形再回 L1 接 100 nF 隔直電容與 SMA，P/N 與四對之間 100% 物理對稱。
+            </span>
+          </div>
+          <div id="info-metrics" class="footer-metrics mono">
+            Inter-Skew &lt; 2 ps ｜ P/N Skew &lt; 0.5 ps
+          </div>
+        </div>
+      </section>
+
+      <!-- 右側：即時 SI 指標、6 層疊構與料表 -->
+      <aside class="sidebar">
+
+        <!-- 卡片 1：即時電氣參數（隨 R_tap 聯動） -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>路線 B 即時電氣指標（85 Ω 主線）</span>
+            <span id="rtap-tag" class="tag mono">R_tap = 200 Ω</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="k">主線反射 Return Loss</div>
+              <div id="kpi-rl" class="v good mono">−22.1 dB</div>
+            </div>
+            <div class="kpi">
+              <div class="k">主線額外直通損耗</div>
+              <div id="kpi-il" class="v good mono">−0.71 dB</div>
+            </div>
+            <div class="kpi">
+              <div class="k">SMA 取樣衰減比</div>
+              <div id="kpi-att" class="v warn mono">−14.7 dB</div>
+            </div>
+            <div class="kpi">
+              <div class="k">10 GHz 差動輸入阻抗</div>
+              <div id="kpi-z" class="v mono">~500 Ω</div>
+            </div>
+            <div class="kpi">
+              <div class="k">4-Lane 取樣等長差</div>
+              <div class="v good mono">&lt; 2 ps</div>
+            </div>
+            <div class="kpi">
+              <div class="k">全通孔 Stub 共振頻率</div>
+              <div class="v good mono">31.1 GHz</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 卡片 2：6 層 1.6 mm 上下鏡像疊構說明 -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>既有 6 層 1.6 mm 鏡像分工</span>
+            <span class="tag mono">全通孔 20/10 mil</span>
+          </div>
+          <div class="stack-list">
+            <div class="stack-row">
+              <span class="stack-name"><span class="stack-dot" style="background:#f59e0b"></span>L1 F.Cu</span>
+              <span class="stack-desc">TX1± / RX2± 85Ω 主線 ＋ 頂面 SMA</span>
+            </div>
+            <div class="stack-row">
+              <span class="stack-name"><span class="stack-dot" style="background:#b47b34"></span>L2 In1.Cu</span>
+              <span class="stack-desc">完整 GND ＋ 連接器/R_tap Anti-pad</span>
+            </div>
+            <div class="stack-row">
+              <span class="stack-name"><span class="stack-dot" style="background:#34d399"></span>L3 In2.Cu</span>
+              <span class="stack-desc">頂層 2 對（4 條）50Ω 蛇形等長穿線</span>
+            </div>
+            <div class="stack-row">
+              <span class="stack-name"><span class="stack-dot" style="background:#e879f9"></span>L4 In3.Cu</span>
+              <span class="stack-desc">底層 2 對（4 條）50Ω 鏡像等長穿線</span>
+            </div>
+            <div class="stack-row">
+              <span class="stack-name"><span class="stack-dot" style="background:#9a6b2f"></span>L5 In4.Cu</span>
+              <span class="stack-desc">完整 GND ＋ 底面 R_tap/SMA Anti-pad</span>
+            </div>
+            <div class="stack-row">
+              <span class="stack-name"><span class="stack-dot" style="background:#a78bfa"></span>L6 B.Cu</span>
+              <span class="stack-desc">RX1± / TX2± 85Ω 主線 ＋ 翻面 SMA</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 卡片 3：關鍵 RF 料件定案參考 -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>關鍵元件選型速查</span>
+            <span class="tag">B04 改版</span>
+          </div>
+          <div class="bom-list">
+            <div class="bom-item">
+              <div class="bom-head">
+                <span>Type-C 公頭 / 母座</span>
+                <span class="bom-mpn mono">CM010 / UJ40</span>
+              </div>
+              <div class="bom-sub">沿用 PCB_DPC_Fixture 已驗證 Footprint（一公一母無 E-Marker 衝突）</div>
+            </div>
+            <div class="bom-item">
+              <div class="bom-head">
+                <span>1.6 mm Edge-Launch SMA ×8</span>
+                <span class="bom-mpn mono">901-10510-2</span>
+              </div>
+              <div class="bom-sub">首選 Amphenol 26.5G 0.010" 細針；平價備選 132255-12 / 142-0701-851 (18G)</div>
+            </div>
+            <div class="bom-item">
+              <div class="bom-head">
+                <span>0201 翻晶 RF 取樣電阻 ×8</span>
+                <span class="bom-mpn mono">Vishay CH02016</span>
+              </div>
+              <div class="bom-sub">翻晶薄膜（70 GHz, C_s &lt; 15 fF），備 200 Ω / 500 Ω 共焊盤實測</div>
+            </div>
+            <div class="bom-item">
+              <div class="bom-head">
+                <span>0201 寬頻隔直電容 ×8</span>
+                <span class="bom-mpn mono">AVX 550Z104</span>
+              </div>
+              <div class="bom-sub">100 nF 超寬頻（kHz–70 GHz+），置於 R_tap 後方保護 Rx Detect</div>
+            </div>
+          </div>
+        </section>
+
+      </aside>
+    </main>
+  </div>
+
+  <!-- Release Note 彈跳視窗 (Modal) -->
+  <div id="release-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="modal-title">
+          <span>Release Note 版本更新歷程</span>
+          <span class="badge mono">v0.3</span>
+        </h2>
+        <button id="btn-close-modal" type="button" class="close-btn" aria-label="關閉視窗">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="rel-block">
+          <div class="rel-head">
+            <span>v0.3 — 路線 B 單檔終極整合版（L3/L4 鏡像全等長架構）</span>
+            <span class="mono" style="color:var(--muted)">2026-12-30</span>
+          </div>
+          <ul>
+            <li><strong>單一獨立 HTML 零外部依賴</strong>：純原生 CSS＋JS 3D 引擎，離線本機雙擊或 GitHub Pages 皆可秒開，內建深／淺色主題切換。</li>
+            <li><strong>修正 4-Lane 不公平問題（L3/L4 上下鏡像對稱）</strong>：8 條取樣線改為 100% 物理全同拓撲——頂層 2 對（TX1±/RX2±）同步下 <strong>L3</strong>、底層 2 對（RX1±/TX2±）同步上 <strong>L4</strong>，中間以 34 mil 大介質完全隔離，且 4 對均鎖定 <strong>34.0 mm ± 0.1 mm</strong> 等長（北側 2 對內層 3W 蛇形補齊），將 4-Lane Inter-lane Skew 壓至 &lt; 2 ps、同對 P/N Skew &lt; 0.5 ps，且上下全通孔 Stub 同為 1.19 mm（31.1 GHz）。</li>
+            <li><strong>新增 R_tap 即時參數切換（200 Ω vs 450 Ω）</strong>：一鍵即時聯動更新 Return Loss、主線直通損耗、取樣衰減比、10 GHz 阻抗與 3D 取樣粒子強度。</li>
+            <li><strong>整合完整右側工程面板</strong>：同步檢視即時 SI KPI、6 層 1.6 mm 鏡像疊構分工與推薦 RF 料表。</li>
+          </ul>
+        </div>
+        <div class="rel-block">
+          <div class="rel-head">
+            <span>v0.2 — B04 改版 4 對全拉（8-SMA）後掠雙翼概念</span>
+            <span class="mono" style="color:var(--muted)">2026-12-30</span>
+          </div>
+          <ul>
+            <li>承襲 <code>PCB_DPC_Fixture</code> 之 <code>04_Direct_Board</code> 公母頭結構，提出北端前凸 12 mm 零干涉頸部、26 mm 超短主幹、南側 24 mm U 型槽、雙面翻轉 8 顆 SMA 與四角 M3 承重銅柱。</li>
+          </ul>
+        </div>
+        <div class="rel-block">
+          <div class="rel-head">
+            <span>v0.1 — 路線 A vs 路線 B 接法原理初版</span>
+            <span class="mono" style="color:var(--muted)">2026-12-30</span>
+          </div>
+          <ul>
+            <li>建立路線 A（MX0100A 高阻焊點探頭＋MX0025A）與路線 B（0201 翻晶電阻 Tap＋寬頻隔直電容＋MX0105A）之基礎 3D 結構對比與訊號流動視覺化。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('canvas3d');
+      const ctx = canvas.getContext('2d');
+      const stageWrap = document.getElementById('stage-wrap');
+
+      const btnExplode = document.getElementById('btn-explode');
+      const btnZoomTap = document.getElementById('btn-zoom-tap');
+      const btnSpin = document.getElementById('btn-spin');
+      const btnTheme = document.getElementById('btn-theme');
+      const modePill = document.getElementById('mode-pill');
+      const infoBadge = document.getElementById('info-badge');
+      const infoText = document.getElementById('info-text');
+      const infoMetrics = document.getElementById('info-metrics');
+      const rtapTag = document.getElementById('rtap-tag');
+      const kpiRl = document.getElementById('kpi-rl');
+      const kpiIl = document.getElementById('kpi-il');
+      const kpiAtt = document.getElementById('kpi-att');
+      const kpiZ = document.getElementById('kpi-z');
+      const releaseModal = document.getElementById('release-modal');
+      const btnReleaseNote = document.getElementById('btn-release-note');
+      const btnCloseModal = document.getElementById('btn-close-modal');
+
+      const LANE_META = {
+        TX1: {
+          title: 'TX1±（左翼頂層 F.Cu → L3 鏡像等長）',
+          badge: 'TX1±｜L1→L3',
+          text: 'TX1+ 與 TX1- 各自緊貼 0201 翻晶 R_tap 後同步打全通孔下 L3（翠綠），於 L3 以 3W 蛇形精準補齊 34.0 mm 再回 L1 接 100 nF 隔直電容與頂面 SMA。',
+          metrics: '總長 34.0 mm ｜ 過孔 2 顆對稱 ｜ Stub 31.1 GHz',
+          side: 'L', layer: 'T'
+        },
+        RX1: {
+          title: 'RX1±（左翼底層 B.Cu → L4 鏡像等長）',
+          badge: 'RX1±｜L6→L4',
+          text: '與 TX1± 上下 100% 鏡像：RX1+ / RX1- 緊貼 0201 R_tap 後同步上 L4（亮紫，參考 L5 GND），與 L3 隔開 34 mil 零串擾，直通南側翻轉焊接 SMA。',
+          metrics: '總長 34.0 mm ｜ 翻面焊 B.Cu ｜ 零交叉零偏心',
+          side: 'L', layer: 'B'
+        },
+        RX2: {
+          title: 'RX2±（右翼頂層 F.Cu → L3 鏡像等長）',
+          badge: 'RX2±｜L1→L3',
+          text: '與 TX1± 左右鏡像對稱：主線全程 L1 Zero-Via，雙取樣線經 R_tap 隔離後同步走 L3 蛇形等長至右翼北半兩顆頂面 SMA。',
+          metrics: '總長 34.0 mm ｜ 與 TX1 損耗差 < 0.05 dB',
+          side: 'R', layer: 'T'
+        },
+        TX2: {
+          title: 'TX2±（右翼底層 B.Cu → L4 鏡像等長）',
+          badge: 'TX2±｜L6→L4',
+          text: '與 RX1± 左右鏡像對稱：於底層 B.Cu 緊貼 0201 R_tap 後同步進 L4 走等長 50 Ω 路徑，再回 L6 經 100 nF 寬頻隔直電容進翻面 SMA。',
+          metrics: '總長 34.0 mm ｜ 4 對間 Skew < 2 ps',
+          side: 'R', layer: 'B'
+        }
+      };
+
+      const RTAP_META = {
+        200: {
+          tag: 'R_tap = 200 Ω',
+          rl: '−22.1 dB',
+          il: '−0.71 dB',
+          att: '−14.7 dB',
+          z: '~500 Ω',
+          particleScale: 1.0
+        },
+        450: {
+          tag: 'R_tap = 450 Ω',
+          rl: '−27.8 dB',
+          il: '−0.36 dB',
+          att: '−20.4 dB',
+          z: '~950 Ω',
+          particleScale: 0.72
+        }
+      };
+
+      const state = {
+        activeLane: 'TX1',
+        rtap: 200,
+        exploded: false,
+        explodeVal: 0,
+        zoomedTap: false,
+        autoSpin: false,
+        selectedPin: null,
+        yaw: -0.56,
+        pitch: 0.60,
+        zoom: 1.04,
+        target: [0, 5, 0],
+        goalYaw: -0.56,
+        goalPitch: 0.60,
+        goalZoom: 1.04,
+        goalTarget: [0, 5, 0],
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        dragDist: 0,
+        hoverPin: null,
+        time: 0
+      };
+
+      let theme = {};
+      function readTheme() {
+        const isLight = document.documentElement.classList.contains('light');
+        theme = {
+          isLight,
+          fg: isLight ? '#0f172a' : '#f1f5f9',
+          muted: isLight ? '#475569' : '#94a3b8',
+          primary: isLight ? '#2563eb' : '#3b82f6',
+          primaryFg: '#ffffff',
+          warn: isLight ? '#d97706' : '#f59e0b',
+          grid: isLight ? 'rgba(15,23,42,0.07)' : 'rgba(241,245,249,0.06)',
+          calloutBg: isLight ? 'rgba(255,255,255,0.94)' : 'rgba(15,23,42,0.90)',
+          calloutBorder: isLight ? 'rgba(15,23,42,0.22)' : 'rgba(241,245,249,0.24)'
+        };
+      }
+      readTheme();
+
+      function updateUI() {
+        document.querySelectorAll('.lane-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.lane === state.activeLane);
+        });
+        document.querySelectorAll('.rtap-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.rtap) === state.rtap);
+        });
+        btnExplode.classList.toggle('active', state.exploded);
+        btnZoomTap.classList.toggle('active', state.zoomedTap);
+        btnSpin.classList.toggle('active', state.autoSpin);
+
+        const lMeta = LANE_META[state.activeLane];
+        const rMeta = RTAP_META[state.rtap];
+        modePill.textContent = 'MX0105A 掛載：' + lMeta.title;
+        rtapTag.textContent = rMeta.tag;
+        kpiRl.textContent = rMeta.rl;
+        kpiIl.textContent = rMeta.il;
+        kpiAtt.textContent = rMeta.att;
+        kpiZ.textContent = rMeta.z;
+
+        if (!state.selectedPin) {
+          infoBadge.textContent = lMeta.badge;
+          infoText.textContent = lMeta.text;
+          infoMetrics.textContent = lMeta.metrics;
+        }
+      }
+
+      function getLayerZs() {
+        const e = state.explodeVal;
+        return {
+          L1:  0.80 + e * 16.5, // F.Cu
+          L2:  0.55 + e * 11.0, // In1.Cu GND
+          L3:  0.22 + e *  5.0, // In2.Cu 頂層鏡像取樣層
+          L4: -0.22 - e *  5.0, // In3.Cu 底層鏡像取樣層（中央 34 mil 大介質！）
+          L5: -0.55 - e * 11.0, // In4.Cu GND
+          L6: -0.80 - e * 16.5  // B.Cu
+        };
+      }
+
+      function getHotspots() {
+        const Z = getLayerZs();
+        return [
+          {
+            id: 'plug',
+            label: 'CM010 公頭凸頸 (12 mm)',
+            pos: [0, -25.5, Z.L1 + 2.8],
+            badge: '公頭防撞',
+            text: '沿用驗證過的 Take Wing CM010 公頭，北端頸部前凸 12 mm（寬 18 mm），直插筆電或評估板側邊不撞機殼，單公頭亦徹底消除雙 E-Marker 衝突。',
+            metrics: '85 Ω 差動 ｜ 零機殼干涉'
+          },
+          {
+            id: 'recep',
+            label: 'UJ40 母座 ＋ 24 mm U 型槽',
+            pos: [0, 14.5, Z.L1 + 3.4],
+            badge: '26 mm 主幹',
+            text: '沿用 Same Sky UJ40 認證母座，中央直通橋僅 ~26 mm（10 GHz 主線插損壓在 ≤ −2 dB）；南端 24 mm 寬 U 型開口輕鬆容納粗頭 DP80 線材。',
+            metrics: '主線 5.3/5.0(5) mil ｜ In1 焊盤挖空'
+          },
+          {
+            id: 'l3_snake',
+            label: 'L3 頂層鏡像蛇形等長 (TX1/RX2)',
+            pos: [-18.5, -3.5, Z.L3 + 1.0],
+            badge: 'L3 等長',
+            text: 'TX1+ 與 TX1- 同步於 R_tap 後打全通孔下 L3（翠綠），以 3W 平滑蛇形精準補齊至 34.0 mm，徹底消除北南兩對長度差與同對 P/N 過孔不對稱！',
+            metrics: '50 Ω 內層 ｜ 34.0 mm ± 0.1 mm'
+          },
+          {
+            id: 'l4_mirror',
+            label: 'L4 底層鏡像等長 (RX1/TX2)',
+            pos: [18.5, 16.5, Z.L4 - 1.0],
+            badge: 'L4 鏡像',
+            text: '底層 RX1± / TX2± 同步上 L4（亮紫，參考 L5 GND 5 mil Core），與 L3 隔著 34 mil 大介質完全零串擾，且過孔長度與 1.19 mm Stub (31.1 GHz) 上下全等！',
+            metrics: '與 L3 100% 鏡像 ｜ 中間 34 mil 隔離'
+          },
+          {
+            id: 'rtap_zone',
+            label: '0201 翻晶 R_tap ＋ Anti-pad',
+            pos: [-5.2, -1.5, Z.L1 + 1.6],
+            badge: '零 Stub Tap',
+            text: '兩顆 0201 翻晶薄膜 RF 電阻（Vishay CH02016，C_s < 15 fF）緊貼主線兩側邊緣（0 Stub），下方 L2/L5 精準挖空 Anti-pad 補償焊盤電容。',
+            metrics: '200 Ω (−14.7dB) / 450 Ω (−20.4dB)'
+          },
+          {
+            id: 'dcblock_sma',
+            label: '100 nF 隔直電容 → 1.6 mm SMA',
+            pos: [-34.5, 3.0, Z.L1 + 2.2],
+            badge: 'DC Block',
+            text: '0201 寬頻隔直電容（AVX 550Z104）擺在電阻與穿線之後、緊鄰板邊 SMA，阻斷 50 Ω 直流接地以保護 USB4/DP Rx Detect；SMA 間距 12.0 mm 好鎖板手。',
+            metrics: '8 顆 1.6 mm Edge-Launch SMA'
+          },
+          {
+            id: 'standoff_trig',
+            label: 'M3 支撐銅柱 ＋ CC/SBU Trigger',
+            pos: [16.5, 24.5, Z.L1 + 3.2],
+            badge: '承重+觸發',
+            text: '四角 M3 金屬腳柱承載 8 顆 SMA 與 MX0105A 重量保護 DUT 母座；雙翼內側配置 CC/SBU Trigger 排針與紅色 VBUS 電流鉤環，精準鎖定 Link Training 瞬間。',
+            metrics: '4×M3 腳柱 ｜ CC/SBU 0R 跳線沿用'
+          }
+        ];
+      }
+
+      // 3D 向量與光影運算
+      const lightDir = norm3([0.42, -0.52, 0.74]);
+      function norm3(v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; }
+      function dot3(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+      function cross3(a, b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+      function sub3(a, b) { return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+      function hexToRgb(h) { const n = parseInt(h.replace('#', ''), 16); return [(n>>16)&255, (n>>8)&255, n&255]; }
+      function shade(rgb, f, a = 1) {
+        const k = Math.max(0.28, Math.min(1.36, f));
+        const r = Math.min(255, Math.round(rgb[0]*k));
+        const g = Math.min(255, Math.round(rgb[1]*k));
+        const b = Math.min(255, Math.round(rgb[2]*k));
+        return a < 1 ? `rgba(${r},${g},${b},${a})` : `rgb(${r},${g},${b})`;
+      }
+
+      function rotPoint(p, yaw, pitch) {
+        const x = p[0] - state.target[0];
+        const y = p[1] - state.target[1];
+        const z = p[2] - state.target[2];
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const rx = x * cy - y * sy;
+        const ry = x * sy + y * cy;
+        return [rx, ry * sp - z * cp, ry * cp + z * sp];
+      }
+
+      function project(vp, w, h) {
+        const fov = 580;
+        const dist = 168 / state.zoom;
+        const safeDepth = Math.max(dist - vp[2], 20);
+        const scale = (fov * Math.min(w, h) / 420) / safeDepth;
+        return { x: w * 0.5 + vp[0] * scale, y: h * 0.52 + vp[1] * scale, z: vp[2], scale };
+      }
+
+      let drawList = [];
+
+      function addPoly(pts, rgb, opts = {}) {
+        const vpts = pts.map(p => rotPoint(p, state.yaw, state.pitch));
+        if (opts.cull) {
+          const ve1 = sub3(vpts[1], vpts[0]);
+          const ve2 = sub3(vpts[2], vpts[0]);
+          if (ve1[0] * ve2[1] - ve1[1] * ve2[0] <= 0) return;
+        }
+        const n = norm3(cross3(sub3(pts[1], pts[0]), sub3(pts[2], pts[0])));
+        const ndl = Math.abs(dot3(n, lightDir));
+        const intensity = (opts.ambient ?? 0.46) + ndl * 0.65 + (opts.metallic ? Math.pow(ndl, 8) * 0.34 : 0);
+        let zSum = 0;
+        for (let i = 0; i < vpts.length; i++) zSum += vpts[i][2];
+        drawList.push({
+          type: 'poly',
+          vpts,
+          z: zSum / vpts.length + (opts.bias || 0),
+          fill: shade(rgb, intensity, opts.alpha ?? 1),
+          stroke: opts.stroke || null,
+          lineWidth: opts.lineWidth || 0.7
+        });
+      }
+
+      function addBox(cx, cy, cz, sx, sy, sz, hex, opts = {}) {
+        const rgb = Array.isArray(hex) ? hex : hexToRgb(hex);
+        const hx = sx/2, hy = sy/2, hz = sz/2;
+        const v = [
+          [cx-hx, cy-hy, cz-hz], [cx+hx, cy-hy, cz-hz], [cx+hx, cy+hy, cz-hz], [cx-hx, cy+hy, cz-hz],
+          [cx-hx, cy-hy, cz+hz], [cx+hx, cy-hy, cz+hz], [cx+hx, cy+hy, cz+hz], [cx-hx, cy+hy, cz+hz]
+        ];
+        const faces = [[4,5,6,7],[0,3,2,1],[0,1,5,4],[3,7,6,2],[1,2,6,5],[0,4,7,3]];
+        const fOpts = { ...opts, cull: !(opts.alpha && opts.alpha < 1) };
+        for (const f of faces) addPoly([v[f[0]], v[f[1]], v[f[2]], v[f[3]]], rgb, fOpts);
+      }
+
+      function addCylinder(cx, cy, cz, r, len, axis, hex, segs = 10, opts = {}) {
+        const rgb = Array.isArray(hex) ? hex : hexToRgb(hex);
+        const half = len / 2;
+        const r1 = [], r2 = [];
+        for (let i = 0; i < segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          const ca = Math.cos(a) * r, sa = Math.sin(a) * r;
+          if (axis === 'x') { r1.push([cx-half, cy+ca, cz+sa]); r2.push([cx+half, cy+ca, cz+sa]); }
+          else if (axis === 'y') { r1.push([cx+ca, cy-half, cz+sa]); r2.push([cx+ca, cy+half, cz+sa]); }
+          else { r1.push([cx+ca, cy+sa, cz-half]); r2.push([cx+ca, cy+sa, cz+half]); }
+        }
+        for (let i = 0; i < segs; i++) {
+          const j = (i + 1) % segs;
+          addPoly([r1[i], r1[j], r2[j], r2[i]], rgb, { ...opts, cull: false });
+        }
+        addPoly(r1.slice().reverse(), rgb, { ...opts, cull: false });
+        addPoly(r2, rgb, { ...opts, cull: false });
+      }
+
+      function addLine3D(p1, p2, color, width, bias = 0, dashed = false) {
+        const v1 = rotPoint(p1, state.yaw, state.pitch);
+        const v2 = rotPoint(p2, state.yaw, state.pitch);
+        drawList.push({ type: 'line', v1, v2, z: (v1[2]+v2[2])*0.5 + bias, color, width, dashed });
+      }
+
+      function addCurve3D(pts, color, width, bias = 0, dashed = false) {
+        for (let i = 0; i < pts.length - 1; i++) addLine3D(pts[i], pts[i+1], color, width, bias, dashed);
+      }
+
+      function samplePolyline(pts, u) {
+        let total = 0;
+        const lens = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const d = Math.hypot(pts[i+1][0]-pts[i][0], pts[i+1][1]-pts[i][1], pts[i+1][2]-pts[i][2]);
+          lens.push(d);
+          total += d;
+        }
+        let dist = Math.max(0, Math.min(1, u)) * total;
+        for (let i = 0; i < lens.length; i++) {
+          if (dist <= lens[i] || i === lens.length - 1) {
+            const f = lens[i] > 1e-6 ? dist / lens[i] : 0;
+            return [
+              pts[i][0] + (pts[i+1][0] - pts[i][0]) * f,
+              pts[i][1] + (pts[i+1][1] - pts[i][1]) * f,
+              pts[i][2] + (pts[i+1][2] - pts[i][2]) * f
+            ];
+          }
+          dist -= lens[i];
+        }
+        return pts[pts.length - 1];
+      }
+
+      function addDot3D(p, color, radius, glow = false, bias = 0) {
+        const v = rotPoint(p, state.yaw, state.pitch);
+        drawList.push({ type: 'dot', v, z: v[2] + bias, color, radius, glow });
+      }
+
+      function addText3D(p, text, color, size = 10, bias = 1.2) {
+        const v = rotPoint(p, state.yaw, state.pitch);
+        drawList.push({ type: 'text', v, z: v[2] + bias, text, color, size });
+      }
+
+      // 緊湊版「後掠雙翼」64 × 56 mm（SMA 收攏至 Y = -9, +3, +15, +27）
+      function drawSweptWingLayer(zCenter, thick, hex, opts = {}) {
+        // 北端公頭凸頸 (X: -9..+9, Y: -24..-12)
+        addBox(0, -18, zCenter, 18.05, 12.05, thick, hex, opts);
+        // 中央直通主幹橋 (X: -12..+12, Y: -12..+14) 細分 2×2
+        addBox(-6, -5.5, zCenter, 12.05, 13.05, thick, hex, opts);
+        addBox( 6, -5.5, zCenter, 12.05, 13.05, thick, hex, opts);
+        addBox(-6,  7.5, zCenter, 12.05, 13.05, thick, hex, opts);
+        addBox( 6,  7.5, zCenter, 12.05, 13.05, thick, hex, opts);
+        // 左翼 (X: -32..-12, Y: -14..+32) 細分 3 段
+        addBox(-22, -6.5, zCenter, 20.05, 15.05, thick, hex, opts);
+        addBox(-22,  9.0, zCenter, 20.05, 16.05, thick, hex, opts);
+        addBox(-22, 24.5, zCenter, 20.05, 15.05, thick, hex, opts);
+        // 右翼 (X: +12..+32, Y: -14..+32) 細分 3 段
+        addBox( 22, -6.5, zCenter, 20.05, 15.05, thick, hex, opts);
+        addBox( 22,  9.0, zCenter, 20.05, 16.05, thick, hex, opts);
+        addBox( 22, 24.5, zCenter, 20.05, 15.05, thick, hex, opts);
+      }
+
+      function drawSweptOutline(z, color, width = 1.1) {
+        const pts = [
+          [-9, -24, z], [9, -24, z], [9, -14, z], [32, -14, z], [32, 32, z],
+          [12, 32, z], [12, 14, z], [-12, 14, z], [-12, 32, z], [-32, 32, z],
+          [-32, -14, z], [-9, -14, z], [-9, -24, z]
+        ];
+        addCurve3D(pts, color, width, 0.5);
+      }
+
+      function buildScene() {
+        drawList = [];
+        const Z = getLayerZs();
+        const exp = state.explodeVal;
+        const t = state.time;
+        const topFacing = state.pitch >= 0;
+        const topB = topFacing ? 1.5 : -1.5;
+        const botB = topFacing ? -1.5 : 1.5;
+        const pScale = RTAP_META[state.rtap].particleScale;
+
+        // 1. 6 層 PCB 本體
+        if (exp > 0.04) {
+          drawSweptWingLayer(Z.L6, 0.26, '#133a4c', { alpha: 0.72 });
+          drawSweptWingLayer(Z.L5, 0.20, '#9a6b2f', { alpha: 0.42, metallic: true });
+          drawSweptWingLayer(Z.L4, 0.22, '#581c87', { alpha: 0.44 });
+          drawSweptWingLayer(Z.L3, 0.22, '#065f46', { alpha: 0.44 });
+          drawSweptWingLayer(Z.L2, 0.20, '#b47b34', { alpha: 0.42, metallic: true });
+          drawSweptWingLayer(Z.L1, 0.26, '#164e63', { alpha: 0.76 });
+
+          drawSweptOutline(Z.L1 + 0.16, 'rgba(56,189,248,0.55)', 1.1);
+          drawSweptOutline(Z.L3 + 0.14, 'rgba(52,211,153,0.72)', 1.1);
+          drawSweptOutline(Z.L4 - 0.14, 'rgba(232,121,249,0.72)', 1.1);
+          drawSweptOutline(Z.L6 - 0.16, 'rgba(167,139,250,0.55)', 1.1);
+
+          // 6 層右側層名標記
+          addText3D([41, -13, Z.L1], 'L1 F.Cu (TX1/RX2)', '#38bdf8', 9.5, 2.2);
+          addText3D([41, -13, Z.L2], 'L2 GND + Anti-pad', '#fbbf24', 9.0, 2.2);
+          addText3D([41, -13, Z.L3], 'L3 頂層鏡像等長 (34mm)', '#34d399', 9.5, 2.2);
+          addText3D([41, -13, Z.L4], 'L4 底層鏡像等長 (34mm)', '#e879f9', 9.5, 2.2);
+          addText3D([41, -13, Z.L5], 'L5 GND + Anti-pad', '#fbbf24', 9.0, 2.2);
+          addText3D([41, -13, Z.L6], 'L6 B.Cu (RX1/TX2)', '#a78bfa', 9.5, 2.2);
+
+          // L2 & L5 上下鏡像 Anti-pad 黃色挖空框
+          for (const [zG, y0, y1] of [[Z.L2 + 0.14, -6.5, 3.5], [Z.L5 - 0.14, -1.5, 8.5]]) {
+            for (const s of [-1, 1]) {
+              const a = Math.min(s * 0.8, s * 8.2), b = Math.max(s * 0.8, s * 8.2);
+              addCurve3D([[a, y0, zG], [b, y0, zG], [b, y1, zG], [a, y1, zG], [a, y0, zG]], '#facc15', 1.6, 1.2);
+            }
+          }
+        } else {
+          drawSweptWingLayer(0, 1.6, '#143c4d');
+          drawSweptOutline(0.84, 'rgba(148,163,184,0.42)', 1.2);
+          drawSweptOutline(-0.84, 'rgba(148,163,184,0.28)', 1.0);
+        }
+
+        // 2. 四角 M3 承重支撐銅柱
+        const standoffs = [[-16.5, -9.5], [16.5, -9.5], [-16.5, 27.5], [16.5, 27.5]];
+        for (const [sx, sy] of standoffs) {
+          addCylinder(sx, sy, Z.L1 + 0.24, 2.4, 0.28, 'z', '#e2b74c', 8, { metallic: true, bias: topB });
+          addCylinder(sx, sy, Z.L6 - 4.0, 2.0, 6.8, 'z', '#cbd5e1', 8, { metallic: true });
+          addCylinder(sx, sy, Z.L1 + 0.30, 1.3, 0.36, 'z', '#0f172a', 8, { bias: topB + 0.2 });
+        }
+
+        // 3. 北端：Take Wing CM010-A013R0B17 公頭（插 DUT）
+        const zConn = Z.L1 + 0.2;
+        addBox(0, -21.8, zConn + 1.0, 11.4, 5.2, 4.4, '#94a3b8', { metallic: true, stroke: 'rgba(15,23,42,0.3)' });
+        addBox(0, -28.0, zConn + 1.0, 8.4, 7.8, 2.6, '#cbd5e1', { metallic: true, stroke: 'rgba(15,23,42,0.35)' });
+        addBox(0, -31.8, zConn + 1.0, 7.0, 0.8, 1.6, '#1e293b');
+
+        // 4. 南端中央：Same Sky UJ40 母座（面向 24 mm U 型槽）
+        addBox(0, 12.2, zConn + 1.8, 9.2, 8.8, 3.6, '#cbd5e1', { metallic: true, stroke: 'rgba(15,23,42,0.35)' });
+        addBox(0, 16.5, zConn + 1.8, 7.6, 0.8, 2.3, '#0f172a');
+        addBox(0, 15.2, zConn + 1.8, 6.2, 2.4, 0.6, '#334155');
+
+        // 5. 四對 85 Ω 差動直通主線（完全沿用 B04：F.Cu=TX1±/RX2±，B.Cu=RX1±/TX2±）
+        const yS = -19.2, yE = 8.4;
+        const zT = Z.L1 + 0.24, zB = Z.L6 - 0.24;
+        const zL3 = Z.L3 + 0.14, zL4 = Z.L4 - 0.14;
+
+        addCurve3D([[-2.8, yS, zT], [-4.2, -14, zT], [-4.2, 4.5, zT], [-2.8, yE, zT]], '#f59e0b', 2.4, topB);
+        addCurve3D([[-1.6, yS, zT], [-2.2, -14, zT], [-2.2, 4.5, zT], [-1.6, yE, zT]], '#fbbf24', 2.4, topB);
+        addCurve3D([[ 1.6, yS, zT], [ 2.2, -14, zT], [ 2.2, 4.5, zT], [ 1.6, yE, zT]], '#38bdf8', 2.4, topB);
+        addCurve3D([[ 2.8, yS, zT], [ 4.2, -14, zT], [ 4.2, 4.5, zT], [ 2.8, yE, zT]], '#7dd3fc', 2.4, topB);
+
+        addCurve3D([[-2.8, yS, zB], [-4.2, -14, zB], [-4.2, 4.5, zB], [-2.8, yE, zB]], '#a78bfa', 2.2, botB);
+        addCurve3D([[-1.6, yS, zB], [-2.2, -14, zB], [-2.2, 4.5, zB], [-1.6, yE, zB]], '#c4b5fd', 2.2, botB);
+        addCurve3D([[ 1.6, yS, zB], [ 2.2, -14, zB], [ 2.2, 4.5, zB], [ 1.6, yE, zB]], '#f472b6', 2.2, botB);
+        addCurve3D([[ 2.8, yS, zB], [ 4.2, -14, zB], [ 4.2, 4.5, zB], [ 2.8, yE, zB]], '#f9a8d4', 2.2, botB);
+
+        // 6. 四組「L3 / L4 鏡像全對稱 ＋ 8 條全等長」取樣電路
+        function drawSymmetricTapGroup(side, isTop, colP, colN, laneKey) {
+          const s = side === 'L' ? -1 : 1;
+          const zSig = isTop ? zT : zB;
+          const bSig = isTop ? topB : botB;
+          const zComp = isTop ? (Z.L1 + 0.62) : (Z.L6 - 0.62);
+          const zInner = isTop ? zL3 : zL4;
+          const innerCol = isTop ? '#34d399' : '#e879f9'; // L3 翠綠 / L4 亮紫
+          const ySma1 = isTop ? -9.0 : 15.0;
+          const ySma2 = isTop ?  3.0 : 27.0;
+          const yTapOut = isTop ? -4.5 : 0.5;
+          const yTapIn  = isTop ? -0.5 : 4.5;
+          const isAct = state.activeLane === laneKey;
+
+          // (A) 兩顆 0201 Flip-Chip R_tap（P 往外側、N 往中央走廊，雙邊零 Stub！）
+          addBox(s * 5.6, yTapOut, zComp, 2.4, 1.3, 0.9, '#111827', { stroke: 'rgba(255,255,255,0.3)' });
+          addBox(s * 1.4, yTapIn,  zComp, 1.3, 2.0, 0.9, '#111827', { stroke: 'rgba(255,255,255,0.3)' });
+
+          // (B) P 與 N 同步打全通孔進入鏡像內層（頂層下 L3、底層上 L4！）
+          const vP1 = [s * 7.8, yTapOut];
+          const vN1 = [s * 0.9, yTapIn + 1.8];
+          const vP2 = [s * 24.5, ySma1];
+          const vN2 = [s * 24.5, ySma2];
+
+          addLine3D([s * 6.8, yTapOut, zSig], [vP1[0], vP1[1], zSig], colP, 1.8, bSig);
+          addLine3D([s * 1.4, yTapIn,  zSig], [vN1[0], vN1[1], zSig], colN, 1.8, bSig);
+
+          // 4 顆 20/10 mil 全通孔（P 與 N 各 2 顆，結構 100% 對稱！）
+          const viaH = Math.abs(Z.L1 - Z.L6) + 0.55;
+          for (const [vx, vy] of [vP1, vN1, vP2, vN2]) {
+            addCylinder(vx, vy, 0, 0.55, viaH, 'z', '#facc15', 7, { metallic: true });
+          }
+
+          // (C) 內層 L3 / L4 50 Ω 等長穿線（北側 2 對加入平滑 3W 蛇形補齊至 34.0 mm！）
+          let innerPathP, innerPathN;
+          if (isTop) {
+            // 北側 2 對（原本較短）：在 L3 上做優雅 3W 等長蛇形，視覺化展現等長鎖定！
+            innerPathP = [
+              [vP1[0], vP1[1], zInner],
+              [s * 11.5, -4.5, zInner],
+              [s * 13.0, -9.8, zInner],
+              [s * 15.5, -9.8, zInner],
+              [s * 17.0, -4.2, zInner],
+              [s * 19.5, -4.2, zInner],
+              [s * 21.0, -9.0, zInner],
+              [vP2[0], vP2[1], zInner]
+            ];
+            innerPathN = [
+              [vN1[0], vN1[1], zInner],
+              [s * 11.5, 1.3, zInner],
+              [s * 13.0, 6.2, zInner],
+              [s * 15.5, 6.2, zInner],
+              [s * 17.0, 0.8, zInner],
+              [s * 19.5, 0.8, zInner],
+              [s * 21.0, 3.0, zInner],
+              [vN2[0], vN2[1], zInner]
+            ];
+          } else {
+            // 南側 2 對（自然路徑即 ~34.0 mm）：在 L4 上流暢直達南翼翻轉 SMA
+            innerPathP = [
+              [vP1[0], vP1[1], zInner],
+              [s * 13.5, 3.0, zInner],
+              [s * 20.5, 15.0, zInner],
+              [vP2[0], vP2[1], zInner]
+            ];
+            innerPathN = [
+              [vN1[0], vN1[1], zInner],
+              [s * 11.5, 7.5, zInner],
+              [s * 19.0, 27.0, zInner],
+              [vN2[0], vN2[1], zInner]
+            ];
+          }
+
+          const innerW = isAct ? 2.6 : 1.85;
+          addCurve3D(innerPathP, innerCol, innerW, isTop ? 0.8 : -0.8);
+          addCurve3D(innerPathN, innerCol, innerW, isTop ? 0.8 : -0.8);
+
+          // (D) 回到原表層（L1 / L6）→ 0201 100 nF 寬頻隔直電容 → 50 Ω Launch 至板邊 SMA
+          for (const [vy, col] of [[ySma1, colP], [ySma2, colN]]) {
+            addLine3D([s * 24.5, vy, zSig], [s * 26.2, vy, zSig], col, 1.9, bSig);
+            addBox(s * 27.4, vy, zComp, 2.2, 1.3, 0.9, '#b45309', { stroke: 'rgba(254,243,199,0.34)' });
+            addLine3D([s * 28.5, vy, zSig], [s * 32.0, vy, zSig], col, 2.1, bSig);
+
+            // Edge-Launch 1.6 mm SMA 接頭（南半翻轉焊於 B.Cu）
+            const zSma = isTop ? (Z.L1 + 0.1) : (Z.L6 - 0.1);
+            const bodyCol = isAct ? '#f59e0b' : (isTop ? '#ca8a04' : '#a16207');
+            addBox(s * 33.8, vy, zSma, 3.8, 6.0, 4.5, bodyCol, { metallic: true, stroke: 'rgba(120,53,15,0.45)' });
+            addCylinder(s * 38.6, vy, zSma, 2.4, 6.0, 'x', isAct ? '#fbbf24' : '#d97706', 10, { metallic: true });
+            addCylinder(s * 31.4, vy, zSig, 0.32, 1.6, 'x', '#fef08a', 6, { metallic: true });
+          }
+
+          // (E) 目前選中的 Lane：顯示 20 Gbps 主線粒子 + 同步 L3/L4 等長取樣粒子 + MX0105A 探頭！
+          if (isAct) {
+            for (let i = 0; i < 4; i++) {
+              const ph = (t * 0.46 + i / 4) % 1;
+              const py = yS + ph * (yE - yS);
+              addDot3D([s * 4.2, py, zSig + (isTop ? 0.4 : -0.4)], '#fef08a', 3.2, true, bSig + 0.7);
+              addDot3D([s * 2.2, py, zSig + (isTop ? 0.4 : -0.4)], '#38bdf8', 3.2, true, bSig + 0.7);
+            }
+            // 取樣訊號粒子沿 L3/L4 路徑同步抵達兩顆 SMA（粒子大小隨 R_tap 200Ω/450Ω 聯動！）
+            for (let i = 0; i < 3; i++) {
+              const ph = (t * 0.58 + i / 3) % 1;
+              const ptP = samplePolyline(innerPathP, ph);
+              const ptN = samplePolyline(innerPathN, ph);
+              addDot3D([ptP[0], ptP[1], ptP[2] + (isTop ? 0.35 : -0.35)], '#fb923c', 2.6 * pScale, true, 1.4);
+              addDot3D([ptN[0], ptN[1], ptN[2] + (isTop ? 0.35 : -0.35)], '#38bdf8', 2.6 * pScale, true, 1.4);
+            }
+
+            // MX0105A 雙半剛彎管與探頭盒
+            const yMid = (ySma1 + ySma2) * 0.5;
+            const zProbe = isTop ? (Z.L1 + 0.8) : (Z.L6 - 0.8);
+            const xC0 = s * 41.6, xC1 = s * 45.6, xC2 = s * 49.0;
+            addCurve3D([[xC0, ySma1, zProbe], [xC1, ySma1, zProbe], [xC2, yMid - 3.8, zProbe]], '#cbd5e1', 3.0, 0.9);
+            addCurve3D([[xC0, ySma2, zProbe], [xC1, ySma2, zProbe], [xC2, yMid + 3.8, zProbe]], '#cbd5e1', 3.0, 0.9);
+
+            addBox(s * 56.5, yMid, zProbe, 14.8, 16.0, 4.8, '#1e293b', { stroke: 'rgba(148,163,184,0.4)' });
+            addCylinder(s * 48.8, yMid - 3.8, zProbe, 1.6, 2.0, 'x', '#e2e8f0', 8, { metallic: true });
+            addCylinder(s * 48.8, yMid + 3.8, zProbe, 1.6, 2.0, 'x', '#e2e8f0', 8, { metallic: true });
+            addCylinder(s * 48.8, yMid, zProbe, 1.0, 1.8, 'x', '#facc15', 8, { metallic: true });
+            addText3D([s * 56.5, yMid, zProbe + (isTop ? 3.2 : -3.2)], 'MX0105A', '#f8fafc', 9.5, 2.2);
+          }
+        }
+
+        drawSymmetricTapGroup('L', true,  '#f59e0b', '#fbbf24', 'TX1');
+        drawSymmetricTapGroup('L', false, '#a78bfa', '#c4b5fd', 'RX1');
+        drawSymmetricTapGroup('R', true,  '#7dd3fc', '#38bdf8', 'RX2');
+        drawSymmetricTapGroup('R', false, '#f9a8d4', '#f472b6', 'TX2');
+
+        // 7. Trigger 區：右翼南內側 CC/SBU 2.54mm 排針 + 左翼南內側紅色 VBUS 電流鉤環
+        addBox(16.0, 17.0, Z.L1 + 1.2, 2.8, 13.0, 2.0, '#1e293b', { stroke: 'rgba(255,255,255,0.16)' });
+        for (let i = 0; i < 5; i++) {
+          addCylinder(16.0, 12.2 + i * 2.4, Z.L1 + 3.9, 0.45, 4.6, 'z', '#facc15', 6, { metallic: true });
+        }
+        const vPts = [];
+        for (let i = 0; i <= 12; i++) {
+          const ang = (i / 12) * Math.PI;
+          vPts.push([-16.0, 17.0 + Math.cos(ang) * 4.8, Z.L1 + 0.4 + Math.sin(ang) * 7.8]);
+        }
+        addCurve3D(vPts, '#ef4444', 2.8, 1.0);
+      }
+
+      let projectedPins = [];
+
+      function render() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = stageWrap.clientWidth;
+        const h = stageWrap.clientHeight;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const ease = 0.14;
+        state.explodeVal += ((state.exploded ? 1 : 0) - state.explodeVal) * 0.12;
+        if (state.autoSpin && !state.dragging) {
+          state.goalYaw += 0.0045;
+        }
+        if (!state.dragging) {
+          state.yaw += (state.goalYaw - state.yaw) * ease;
+          state.pitch += (state.goalPitch - state.pitch) * ease;
+        }
+        state.zoom += (state.goalZoom - state.zoom) * ease;
+        for (let i = 0; i < 3; i++) state.target[i] += (state.goalTarget[i] - state.target[i]) * ease;
+        state.time += 0.016;
+
+        // 參考格線
+        ctx.save();
+        ctx.strokeStyle = theme.grid;
+        ctx.lineWidth = 1;
+        const gz = -16;
+        for (let g = -60; g <= 60; g += 20) {
+          const p1 = project(rotPoint([g, -45, gz], state.yaw, state.pitch), w, h);
+          const p2 = project(rotPoint([g, 48, gz], state.yaw, state.pitch), w, h);
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+          const q1 = project(rotPoint([-60, g, gz], state.yaw, state.pitch), w, h);
+          const q2 = project(rotPoint([60, g, gz], state.yaw, state.pitch), w, h);
+          ctx.beginPath(); ctx.moveTo(q1.x, q1.y); ctx.lineTo(q2.x, q2.y); ctx.stroke();
+        }
+        ctx.restore();
+
+        buildScene();
+        drawList.sort((a, b) => a.z - b.z);
+
+        for (const item of drawList) {
+          if (item.type === 'poly') {
+            const pts = item.vpts.map(vp => project(vp, w, h));
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+            ctx.closePath();
+            ctx.fillStyle = item.fill;
+            ctx.fill();
+            if (item.stroke) {
+              ctx.strokeStyle = item.stroke;
+              ctx.lineWidth = item.lineWidth;
+              ctx.stroke();
+            }
+          } else if (item.type === 'line') {
+            const a = project(item.v1, w, h);
+            const b = project(item.v2, w, h);
+            ctx.save();
+            ctx.beginPath();
+            if (item.dashed) ctx.setLineDash([4, 3]);
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = item.color;
+            ctx.lineWidth = Math.max(1.0, item.width * ((a.scale + b.scale) * 0.22));
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.restore();
+          } else if (item.type === 'dot') {
+            const p = project(item.v, w, h);
+            const r = Math.max(1.5, item.radius * p.scale * 0.28);
+            ctx.save();
+            if (item.glow) { ctx.shadowColor = item.color; ctx.shadowBlur = 8; }
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            ctx.fillStyle = item.color;
+            ctx.fill();
+            ctx.restore();
+          } else if (item.type === 'text') {
+            const p = project(item.v, w, h);
+            ctx.save();
+            ctx.font = `600 ${Math.max(10, Math.round(item.size * Math.min(1.2, p.scale * 0.36)))}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+            ctx.fillStyle = item.color;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(item.text, p.x, p.y);
+            ctx.restore();
+          }
+        }
+
+        // 3D 互動標註點
+        const hotspots = getHotspots();
+        projectedPins = [];
+        for (const hs of hotspots) {
+          const p = project(rotPoint(hs.pos, state.yaw, state.pitch), w, h);
+          const isSel = state.selectedPin === hs.id;
+          const isHov = state.hoverPin === hs.id;
+          projectedPins.push({ hs, x: p.x, y: p.y });
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, isSel || isHov ? 6.5 : 4.8, 0, Math.PI * 2);
+          ctx.fillStyle = isSel ? theme.primary : (isHov ? theme.warn : theme.calloutBg);
+          ctx.fill();
+          ctx.lineWidth = 1.9;
+          ctx.strokeStyle = isSel ? '#ffffff' : theme.primary;
+          ctx.stroke();
+
+          if (w >= 480 || isSel || isHov) {
+            ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+            const tw = ctx.measureText(hs.label).width;
+            const bx = Math.max(8, Math.min(w - tw - 18, p.x + 9));
+            const by = Math.max(42, Math.min(h - 46, p.y - 10));
+            ctx.beginPath();
+            ctx.moveTo(p.x + 4, p.y);
+            ctx.lineTo(bx, by + 10);
+            ctx.strokeStyle = isSel ? theme.primary : theme.calloutBorder;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.roundRect(bx, by, tw + 12, 22, 6);
+            ctx.fillStyle = isSel ? theme.primary : theme.calloutBg;
+            ctx.fill();
+            ctx.strokeStyle = isSel ? theme.primary : theme.calloutBorder;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.fillStyle = isSel ? theme.primaryFg : theme.fg;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(hs.label, bx + 6, by + 11.5);
+          }
+          ctx.restore();
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      // 指標、觸控與滾輪控制
+      function coords(e) {
+        const r = canvas.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      }
+      function hitPin(mx, my) {
+        let best = null, bd = 20;
+        for (const p of projectedPins) {
+          const d = Math.hypot(mx - p.x, my - p.y);
+          if (d < bd) { bd = d; best = p.hs; }
+        }
+        return best;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        state.dragging = true;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+        state.dragDist = 0;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        const pos = coords(e);
+        if (state.dragging) {
+          const dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
+          state.lastX = e.clientX; state.lastY = e.clientY;
+          state.dragDist += Math.hypot(dx, dy);
+          state.yaw += dx * 0.0095;
+          state.pitch = Math.max(-1.45, Math.min(1.45, state.pitch + dy * 0.0095));
+          state.goalYaw = state.yaw;
+          state.goalPitch = state.pitch;
+        } else {
+          const h = hitPin(pos.x, pos.y);
+          state.hoverPin = h ? h.id : null;
+          canvas.style.cursor = h ? 'pointer' : 'grab';
+        }
+      });
+      canvas.addEventListener('pointerup', (e) => {
+        if (!state.dragging) return;
+        state.dragging = false;
+        if (state.dragDist < 6) {
+          const hit = hitPin(coords(e).x, coords(e).y);
+          if (hit) {
+            state.selectedPin = hit.id;
+            infoBadge.textContent = hit.badge;
+            infoText.textContent = hit.text;
+            infoMetrics.textContent = hit.metrics;
+          } else {
+            state.selectedPin = null;
+            updateUI();
+          }
+        }
+      });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        state.goalZoom = Math.max(0.55, Math.min(2.6, state.goalZoom * (e.deltaY > 0 ? 0.92 : 1.09)));
+      }, { passive: false });
+
+      // 按鈕互動
+      document.querySelectorAll('.lane-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeLane = btn.dataset.lane;
+          state.selectedPin = null;
+          const m = LANE_META[state.activeLane];
+          if (!state.zoomedTap) {
+            state.goalYaw = m.side === 'L' ? -0.56 : 0.56;
+            state.goalPitch = m.layer === 'T' ? 0.60 : -0.60;
+          }
+          updateUI();
+        });
+      });
+
+      document.querySelectorAll('.rtap-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.rtap = Number(btn.dataset.rtap);
+          updateUI();
+        });
+      });
+
+      btnExplode.addEventListener('click', () => {
+        state.exploded = !state.exploded;
+        if (state.exploded && Math.abs(state.goalPitch) > 1.05) state.goalPitch = 0.42;
+        updateUI();
+      });
+
+      btnZoomTap.addEventListener('click', () => {
+        state.zoomedTap = !state.zoomedTap;
+        if (state.zoomedTap) {
+          state.exploded = true;
+          state.autoSpin = false;
+          state.goalTarget = [-11, -2, 2];
+          state.goalYaw = -0.38;
+          state.goalPitch = 0.52;
+          state.goalZoom = 1.92;
+        } else {
+          state.exploded = false;
+          state.goalTarget = [0, 5, 0];
+          state.goalYaw = -0.56;
+          state.goalPitch = 0.60;
+          state.goalZoom = 1.04;
+        }
+        updateUI();
+      });
+
+      btnSpin.addEventListener('click', () => {
+        state.autoSpin = !state.autoSpin;
+        updateUI();
+      });
+
+      btnTheme.addEventListener('click', () => {
+        document.documentElement.classList.toggle('light');
+        readTheme();
+      });
+
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const v = btn.dataset.view;
+          state.zoomedTap = false;
+          state.autoSpin = false;
+          state.goalTarget = [0, 5, 0];
+          state.goalZoom = 1.04;
+          if (v === 'iso') { state.goalYaw = -0.56; state.goalPitch = 0.60; }
+          else if (v === 'top') { state.goalYaw = 0.0; state.goalPitch = 1.44; }
+          else if (v === 'bottom') { state.goalYaw = 0.0; state.goalPitch = -1.42; }
+          else if (v === 'side') { state.goalYaw = -1.45; state.goalPitch = 0.16; }
+          updateUI();
+        });
+      });
+
+      // Release Note Modal
+      btnReleaseNote.addEventListener('click', () => releaseModal.classList.add('open'));
+      btnCloseModal.addEventListener('click', () => releaseModal.classList.remove('open'));
+      releaseModal.addEventListener('click', (e) => { if (e.target === releaseModal) releaseModal.classList.remove('open'); });
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') releaseModal.classList.remove('open'); });
+
+      updateUI();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
