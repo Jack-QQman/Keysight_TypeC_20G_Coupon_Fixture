@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B04 改版：4 對全拉路線 B 治具 3D 概念設計</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0b0f17;
+      --card: #121826;
+      --card-border: #243047;
+      --border: #2b3854;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --warning: #f59e0b;
+      --success: #22c55e;
+    }
+    html.light {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --warning: #d97706;
+      --success: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; }
+    canvas { touch-action: none; display: block; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-4 sm:p-6 m-0 select-none flex items-center justify-center">
+  <div class="w-full max-w-5xl rounded-2xl border border-[var(--card-border)] bg-[var(--card)]/70 p-4 sm:p-5 shadow-xl space-y-3 min-w-0">
+
+    <!-- 頂部標題、v0.2 Release Note 圖示與單一緊湊控制列 -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="font-semibold text-sm truncate">B04 改版｜4 對全拉路線 B（8-SMA）</span>
+        <button
+          id="btn-release-note"
+          type="button"
+          title="查看版本更新說明 (Release Note)"
+          class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-xs font-mono border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition-colors cursor-pointer shrink-0"
+        >
+          <span>v0.2</span>
+          <svg class="w-3.5 h-3.5 text-[var(--primary)]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 單一控制列：MX0105A 掛載對切換 + 6層爆炸 + 取樣特寫 -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
+        <div class="inline-flex rounded-lg p-0.5 border border-[var(--border)] bg-[var(--card)] text-xs shrink-0" role="tablist" title="切換 MX0105A 接上哪一對 SMA">
+          <button data-lane="TX1" type="button" class="lane-btn px-2 py-0.5 rounded-md font-mono font-medium transition-colors cursor-pointer">TX1</button>
+          <button data-lane="RX1" type="button" class="lane-btn px-2 py-0.5 rounded-md font-mono font-medium transition-colors cursor-pointer">RX1</button>
+          <button data-lane="RX2" type="button" class="lane-btn px-2 py-0.5 rounded-md font-mono font-medium transition-colors cursor-pointer">RX2</button>
+          <button data-lane="TX2" type="button" class="lane-btn px-2 py-0.5 rounded-md font-mono font-medium transition-colors cursor-pointer">TX2</button>
+        </div>
+
+        <button id="btn-explode" type="button"
+          class="px-2 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer shrink-0 whitespace-nowrap">
+          6 層爆炸
+        </button>
+        <button id="btn-zoom-tap" type="button"
+          class="px-2 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer shrink-0 whitespace-nowrap">
+          立交橋特寫
+        </button>
+        <button id="btn-theme" type="button" title="切換淺色／深色主題"
+          class="px-2 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer shrink-0">
+          ☀ / ☾
+        </button>
+      </div>
+    </div>
+
+    <!-- 3D 互動畫布 -->
+    <div id="stage-wrap" class="relative w-full h-[520px] rounded-lg border border-[var(--card-border)] overflow-hidden bg-[var(--card)]">
+      <canvas id="canvas3d" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+
+      <!-- 左上角狀態標籤 -->
+      <div class="absolute top-2 left-2 pointer-events-none flex flex-wrap items-center gap-1.5">
+        <span id="mode-pill" class="px-2 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--background)]/90 text-[var(--foreground)] backdrop-blur-sm">
+          MX0105A 掛載：TX1±（左翼頂層 F.Cu）
+        </span>
+      </div>
+
+      <!-- 右上角尺寸提示 -->
+      <div class="absolute top-2 right-2 pointer-events-none hidden sm:block">
+        <span class="px-2 py-0.5 rounded-md text-xs font-mono border border-[var(--border)] bg-[var(--background)]/85 text-[var(--muted-foreground)] backdrop-blur-sm">
+          66×60 mm 後掠翼｜主幹 ~26 mm
+        </span>
+      </div>
+
+      <!-- 右下角快捷視角 -->
+      <div class="absolute bottom-2 right-2 flex items-center gap-1 text-xs">
+        <button data-view="iso" type="button" class="view-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]/85 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer backdrop-blur-sm">等角</button>
+        <button data-view="top" type="button" class="view-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]/85 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer backdrop-blur-sm">俯視</button>
+        <button data-view="bottom" type="button" class="view-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]/85 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer backdrop-blur-sm">底層</button>
+        <button data-view="side" type="button" class="view-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]/85 text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer backdrop-blur-sm">側視</button>
+      </div>
+
+      <!-- 左下角操作提示 -->
+      <div class="absolute bottom-2 left-2 pointer-events-none hidden sm:flex items-center gap-2 text-xs text-[var(--muted-foreground)] bg-[var(--background)]/80 px-2 py-0.5 rounded border border-[var(--border)] backdrop-blur-sm">
+        <span>拖曳旋轉</span>
+        <span>•</span>
+        <span>滾輪縮放</span>
+        <span>•</span>
+        <span>點標註點看設計細節</span>
+      </div>
+    </div>
+
+    <!-- 底部精簡技術資訊列 -->
+    <div id="info-bar" class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pt-0.5 text-xs">
+      <div class="flex items-start sm:items-center gap-2 min-w-0">
+        <span id="info-badge" class="px-1.5 py-0.5 rounded font-mono shrink-0 bg-[var(--primary)] text-[var(--primary-foreground)]">
+          後掠雙翼
+        </span>
+        <span id="info-text" class="text-[var(--foreground)] leading-snug">
+          公頭頸部前凸 12 mm 防撞筆電機殼，主線壓在 ~26 mm；左右兩翼各 4 顆 SMA（北 2 顆 F.Cu、南 2 顆 B.Cu 翻轉直焊）。
+        </span>
+      </div>
+      <div id="info-metrics" class="font-mono tabular-nums text-[var(--muted-foreground)] shrink-0 whitespace-nowrap">
+        6L 1.6mm ｜ 85Ω主 / 50Ω取樣
+      </div>
+    </div>
+  </div>
+
+  <!-- Release Note 彈跳視窗 (Modal) -->
+  <div id="release-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-[var(--background)]/75 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-[var(--card-border)]">
+        <div class="flex items-center gap-2">
+          <span id="modal-title" class="font-semibold text-sm">Release Note 版本更新歷程</span>
+          <span class="px-1.5 py-0.5 rounded text-xs font-mono bg-[var(--primary)] text-[var(--primary-foreground)]">v0.2</span>
+        </div>
+        <button id="btn-close-modal" type="button" aria-label="關閉視窗"
+          class="p-1 rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 space-y-2.5 text-xs leading-relaxed">
+        <div class="space-y-1">
+          <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-1">
+            <span class="font-semibold text-[var(--foreground)]">v0.2 — B04 改版 4 對全拉（8-SMA）概念設計</span>
+            <span class="font-mono text-[var(--muted-foreground)]">2026-12-30</span>
+          </div>
+          <ul class="list-disc pl-4 space-y-0.5 text-[var(--muted-foreground)]">
+            <li><span class="text-[var(--foreground)]">後掠雙翼機構</span>：基於 `04_Direct_Board` 設計前凸公頭頸部（零機殼干涉）、26 mm 超短直通主幹與 24 mm 南側 U 型插頭槽，四角新增 M3 承重銅柱。</li>
+            <li><span class="text-[var(--foreground)]">上下雙面 8-SMA 佈局</span>：左翼北 2 顆 `F.Cu`（TX1±）、南 2 顆 `B.Cu` 翻轉直焊（RX1±）；右翼鏡像配置 RX2± / TX2±，支援點擊即時切換 MX0105A 掛載位置。</li>
+            <li><span class="text-[var(--foreground)]">完整 6 層全通孔疊構爆炸</span>：還原既有 6 層 1.6 mm 疊構，立體展示 4 條內側取樣線於電阻隔離後經 `L3 (In2.Cu, 50Ω)` 零交叉穿線的立交橋架構。</li>
+          </ul>
+        </div>
+        <div class="space-y-0.5 pt-1 border-t border-[var(--card-border)]">
+          <div class="flex items-center justify-between text-[var(--muted-foreground)]">
+            <span class="font-medium text-[var(--foreground)]">v0.1 — 路線 A / 路線 B 原理對比初版</span>
+            <span class="font-mono">2026-12-30</span>
+          </div>
+          <p class="text-[var(--muted-foreground)]">建立路線 A（MX0100A 直焊）與路線 B（0201 電阻 Tap + MX0105A）之基礎 3D 接法模型與訊號流動展示。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('canvas3d');
+      const ctx = canvas.getContext('2d');
+      const stageWrap = document.getElementById('stage-wrap');
+
+      const btnExplode = document.getElementById('btn-explode');
+      const btnZoomTap = document.getElementById('btn-zoom-tap');
+      const modePill = document.getElementById('mode-pill');
+      const infoBadge = document.getElementById('info-badge');
+      const infoText = document.getElementById('info-text');
+      const infoMetrics = document.getElementById('info-metrics');
+      const releaseModal = document.getElementById('release-modal');
+      const btnReleaseNote = document.getElementById('btn-release-note');
+      const btnCloseModal = document.getElementById('btn-close-modal');
+
+      const LANE_META = {
+        TX1: {
+          title: 'TX1±（左翼頂層 F.Cu）',
+          badge: 'TX1± 頂層',
+          text: 'TX1+ 緊貼 0201 R_tap 直走 F.Cu 左上 SMA；TX1- 在電阻隔離後打全通孔下 L3 (In2.Cu, 50Ω) 安全穿過 TX1+ 下方回 F.Cu 出 SMA。',
+          metrics: '主線 L1 Zero-Via ｜ 50Ω 5.3(6.5)mil',
+          side: 'L', layer: 'T', yPair: [-3.0, 9.5]
+        },
+        RX1: {
+          title: 'RX1±（左翼底層 B.Cu 翻轉）',
+          badge: 'RX1± 底層',
+          text: '利用 Edge-Launch SMA 翻面焊在 B.Cu（參考 L5 GND），直接承接底層 RX1±；RX1- 經電阻隔離後上 L3 (Y=+11mm) 避開 TX1- 零交叉！',
+          metrics: 'SMA 翻面焊 B.Cu ｜ L3 與 TX1- 錯開 7.5mm',
+          side: 'L', layer: 'B', yPair: [22.5, 35.0]
+        },
+        RX2: {
+          title: 'RX2±（右翼頂層 F.Cu）',
+          badge: 'RX2± 頂層',
+          text: '與 TX1± 完全鏡像對稱：RX2+ 走右側頂層直出，RX2- 朝中央 3.5 mm 走廊放 0201 電阻後走 L3 安全穿出至右翼上方 SMA。',
+          metrics: '主線 L1 Zero-Via ｜ 左右全對稱',
+          side: 'R', layer: 'T', yPair: [-3.0, 9.5]
+        },
+        TX2: {
+          title: 'TX2±（右翼底層 B.Cu 翻轉）',
+          badge: 'TX2± 底層',
+          text: '與 RX1± 鏡像對稱，於底層 B.Cu 緊貼 0201 Flip-Chip 電阻與 100 nF 寬頻隔直電容，直連右翼下方兩顆翻轉焊接 SMA。',
+          metrics: '翻轉看底層視角最清楚 ｜ R_tap 200Ω/450Ω',
+          side: 'R', layer: 'B', yPair: [22.5, 35.0]
+        }
+      };
+
+      let state = {
+        activeLane: 'TX1',
+        exploded: false,
+        explodeVal: 0,
+        zoomedTap: false,
+        selectedPin: null,
+        yaw: -0.58,
+        pitch: 0.62,
+        zoom: 0.96,
+        target: [0, 8, 0],
+        goalYaw: -0.58,
+        goalPitch: 0.62,
+        goalZoom: 0.96,
+        goalTarget: [0, 8, 0],
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        dragDist: 0,
+        hoverPin: null,
+        time: 0
+      };
+
+      let theme = {};
+      function readTheme() {
+        const cs = getComputedStyle(document.documentElement);
+        const get = (v, fb) => (cs.getPropertyValue(v) || '').trim() || fb;
+        const isLight = document.documentElement.classList.contains('light');
+        theme = {
+          isLight,
+          fg: get('--foreground', isLight ? '#18181b' : '#f4f4f5'),
+          muted: get('--muted-foreground', isLight ? '#52525b' : '#a1a1aa'),
+          card: get('--card', isLight ? '#ffffff' : '#18181b'),
+          bg: get('--background', isLight ? '#fafafa' : '#09090b'),
+          border: get('--border', isLight ? '#e4e4e7' : '#27272a'),
+          primary: get('--primary', '#3b82f6'),
+          primaryFg: get('--primary-foreground', '#ffffff'),
+          warning: get('--warning', '#f59e0b'),
+          grid: isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.06)',
+          calloutBg: isLight ? 'rgba(255,255,255,0.92)' : 'rgba(18,20,26,0.90)',
+          calloutBorder: isLight ? 'rgba(24,24,27,0.22)' : 'rgba(244,244,245,0.22)'
+        };
+      }
+      readTheme();
+      window.addEventListener('themechange', () => {
+        readTheme();
+        updateUI();
+      });
+
+      function updateUI() {
+        const activeCls = 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs';
+        const inactiveCls = 'bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+        document.querySelectorAll('.lane-btn').forEach(btn => {
+          const on = btn.dataset.lane === state.activeLane;
+          btn.className = 'lane-btn px-2 py-0.5 rounded-md font-mono font-medium transition-colors cursor-pointer ' + (on ? activeCls : inactiveCls);
+        });
+
+        const styleToggle = (el, on) => {
+          el.className = 'px-2 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer shrink-0 whitespace-nowrap ' + (on
+            ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]');
+        };
+        styleToggle(btnExplode, state.exploded);
+        styleToggle(btnZoomTap, state.zoomedTap);
+
+        const meta = LANE_META[state.activeLane];
+        modePill.textContent = 'MX0105A 掛載：' + meta.title;
+        if (!state.selectedPin) {
+          infoBadge.textContent = meta.badge;
+          infoText.textContent = meta.text;
+          infoMetrics.textContent = meta.metrics;
+        }
+      }
+
+      // 6 層 Z 座標計算（完全對應既有 STACKUP.md 6L 1.6mm 結構）
+      function getLayerZs() {
+        const e = state.explodeVal;
+        return {
+          L1:  0.80 + e * 15.0,  // F.Cu (Top 85Ω + 50Ω)
+          L2:  0.55 + e * 9.0,   // In1.Cu (GND + Anti-pad)
+          L3:  0.22 + e * 3.0,   // In2.Cu (50Ω 內層立交橋!)
+          L4: -0.22 - e * 3.0,   // In3.Cu (PWR/GND)
+          L5: -0.55 - e * 9.0,   // In4.Cu (GND + Bottom Anti-pad)
+          L6: -0.80 - e * 15.0   // B.Cu (Bot 85Ω + 50Ω)
+        };
+      }
+
+      function getHotspots() {
+        const Z = getLayerZs();
+        return [
+          {
+            id: 'plug',
+            label: 'CM010 公頭凸頸 (防撞機殼)',
+            pos: [0, -25, Z.L1 + 3.0],
+            badge: '公頭頸部',
+            text: '沿用驗證過的 CM010-A013R0B17，北端頸部淨凸 12 mm，直插筆電或 EVB 側邊機殼絕不頂到左右兩翼。',
+            metrics: '頸寬 18mm ｜ 單公頭無 E-Marker 衝突'
+          },
+          {
+            id: 'recep',
+            label: 'UJ40 母座 + U 型槽',
+            pos: [0, 15.5, Z.L1 + 3.5],
+            badge: '26mm 主幹',
+            text: '沿用 Same Sky UJ40 母座，南側留 24 mm 寬 U 型開口容納粗壯 DP80 線頭；主線僅 ~26 mm，10GHz 損耗可壓在 ≤ -2 dB。',
+            metrics: '85Ω 5.3/5.0(5)mil ｜ In1 焊盤挖空'
+          },
+          {
+            id: 'bridge_l3',
+            label: '0201 R_tap + L3 立交橋',
+            pos: [-5.5, 2.5, Z.L3 + 1.4],
+            badge: 'L3 穿線',
+            text: '內側線緊貼 0201 Flip-Chip 電阻往中央 3.5 mm 走廊伸出，隔離後打全通孔走現有疊構空置的 L3 (50Ω, 5.3/6.5mil) 跨回板邊！',
+            metrics: '主線 Zero-Via ｜ 4條 L3 零交叉'
+          },
+          {
+            id: 'sma_top',
+            label: 'F.Cu 頂面 SMA (TX1/RX2)',
+            pos: [-37, 3.2, Z.L1 + 2.2],
+            badge: '頂面 SMA',
+            text: '左右翼北半各 2 顆 1.6mm 高頻 Edge-Launch SMA（建議 Amphenol 901-10510-2 26.5G 細針或 132255-12），間距 12.5 mm 好鎖板手。',
+            metrics: '含 100nF 0201 隔直電容護 Rx Detect'
+          },
+          {
+            id: 'sma_bot',
+            label: 'B.Cu 翻面 SMA (RX1/TX2)',
+            pos: [37, 28.5, Z.L6 - 2.2],
+            badge: '底面翻轉',
+            text: '左右翼南半 4 顆 SMA 翻面焊接於 B.Cu（參考 L5 GND），直接對接底層 RX1± / TX2±，省去過孔又讓主線不必拉長！',
+            metrics: '點「底層」視角可直視 B.Cu 佈局'
+          },
+          {
+            id: 'standoff',
+            label: 'M3 支撐銅柱 + Trigger',
+            pos: [18, 32, Z.L1 + 3.2],
+            badge: '承重+觸發',
+            text: '四角配置 M3 銅柱承載 8 顆 SMA 與 MX0105A 重量，保護 DUT Type-C 母座不被折斷；翼肩配置 CC/SBU Trigger 排針與 VBUS 鉤環。',
+            metrics: '4×M3 腳柱 ｜ CC/SBU 0R 跳線沿用'
+          }
+        ];
+      }
+
+      // 3D 幾何與投影引擎
+      const lightDir = norm3([0.42, -0.52, 0.74]);
+      function norm3(v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; }
+      function dot3(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+      function cross3(a, b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+      function sub3(a, b) { return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+      function hexToRgb(h) { const n = parseInt(h.replace('#', ''), 16); return [(n>>16)&255, (n>>8)&255, n&255]; }
+      function shade(rgb, f, a = 1) {
+        const k = Math.max(0.28, Math.min(1.36, f));
+        const r = Math.min(255, Math.round(rgb[0]*k));
+        const g = Math.min(255, Math.round(rgb[1]*k));
+        const b = Math.min(255, Math.round(rgb[2]*k));
+        return a < 1 ? `rgba(${r},${g},${b},${a})` : `rgb(${r},${g},${b})`;
+      }
+
+      function rotPoint(p, yaw, pitch) {
+        const x = p[0] - state.target[0];
+        const y = p[1] - state.target[1];
+        const z = p[2] - state.target[2];
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const rx = x * cy - y * sy;
+        const ry = x * sy + y * cy;
+        const rz = z;
+        return [rx, ry * sp - rz * cp, ry * cp + rz * sp];
+      }
+
+      function project(vp, w, h) {
+        const fov = 560;
+        const dist = 175 / state.zoom;
+        const safeDepth = Math.max(dist - vp[2], 20);
+        const scale = (fov * Math.min(w, h) / 335) / safeDepth;
+        return { x: w * 0.5 + vp[0] * scale, y: h * 0.52 + vp[1] * scale, z: vp[2], scale };
+      }
+
+      let drawList = [];
+
+      function addPoly(pts, rgb, opts = {}) {
+        const vpts = pts.map(p => rotPoint(p, state.yaw, state.pitch));
+        if (opts.cull) {
+          const ve1 = sub3(vpts[1], vpts[0]);
+          const ve2 = sub3(vpts[2], vpts[0]);
+          if (ve1[0] * ve2[1] - ve1[1] * ve2[0] <= 0) return;
+        }
+        const n = norm3(cross3(sub3(pts[1], pts[0]), sub3(pts[2], pts[0])));
+        const ndl = Math.abs(dot3(n, lightDir));
+        const intensity = (opts.ambient ?? 0.46) + ndl * 0.65 + (opts.metallic ? Math.pow(ndl, 8) * 0.34 : 0);
+        let zSum = 0;
+        for (let i = 0; i < vpts.length; i++) zSum += vpts[i][2];
+        drawList.push({
+          type: 'poly',
+          vpts,
+          z: zSum / vpts.length + (opts.bias || 0),
+          fill: shade(rgb, intensity, opts.alpha ?? 1),
+          stroke: opts.stroke || null,
+          lineWidth: opts.lineWidth || 0.7
+        });
+      }
+
+      function addBox(cx, cy, cz, sx, sy, sz, hex, opts = {}) {
+        const rgb = Array.isArray(hex) ? hex : hexToRgb(hex);
+        const hx = sx/2, hy = sy/2, hz = sz/2;
+        const v = [
+          [cx-hx, cy-hy, cz-hz], [cx+hx, cy-hy, cz-hz], [cx+hx, cy+hy, cz-hz], [cx-hx, cy+hy, cz-hz],
+          [cx-hx, cy-hy, cz+hz], [cx+hx, cy-hy, cz+hz], [cx+hx, cy+hy, cz+hz], [cx-hx, cy+hy, cz+hz]
+        ];
+        const faces = [[4,5,6,7],[0,3,2,1],[0,1,5,4],[3,7,6,2],[1,2,6,5],[0,4,7,3]];
+        const fOpts = { ...opts, cull: opts.alpha && opts.alpha < 1 ? false : true };
+        for (const f of faces) addPoly([v[f[0]], v[f[1]], v[f[2]], v[f[3]]], rgb, fOpts);
+      }
+
+      function addCylinder(cx, cy, cz, r, len, axis, hex, segs = 10, opts = {}) {
+        const rgb = Array.isArray(hex) ? hex : hexToRgb(hex);
+        const half = len / 2;
+        const r1 = [], r2 = [];
+        for (let i = 0; i < segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          const ca = Math.cos(a) * r, sa = Math.sin(a) * r;
+          if (axis === 'x') { r1.push([cx-half, cy+ca, cz+sa]); r2.push([cx+half, cy+ca, cz+sa]); }
+          else if (axis === 'y') { r1.push([cx+ca, cy-half, cz+sa]); r2.push([cx+ca, cy+half, cz+sa]); }
+          else { r1.push([cx+ca, cy+sa, cz-half]); r2.push([cx+ca, cy+sa, cz+half]); }
+        }
+        for (let i = 0; i < segs; i++) {
+          const j = (i + 1) % segs;
+          addPoly([r1[i], r1[j], r2[j], r2[i]], rgb, { ...opts, cull: false });
+        }
+        addPoly(r1.slice().reverse(), rgb, { ...opts, cull: false });
+        addPoly(r2, rgb, { ...opts, cull: false });
+      }
+
+      function addLine3D(p1, p2, color, width, bias = 0, dashed = false) {
+        const v1 = rotPoint(p1, state.yaw, state.pitch);
+        const v2 = rotPoint(p2, state.yaw, state.pitch);
+        drawList.push({ type: 'line', v1, v2, z: (v1[2]+v2[2])*0.5 + bias, color, width, dashed });
+      }
+
+      function addCurve3D(pts, color, width, bias = 0, dashed = false) {
+        for (let i = 0; i < pts.length - 1; i++) addLine3D(pts[i], pts[i+1], color, width, bias, dashed);
+      }
+
+      function addDot3D(p, color, radius, glow = false, bias = 0) {
+        const v = rotPoint(p, state.yaw, state.pitch);
+        drawList.push({ type: 'dot', v, z: v[2] + bias, color, radius, glow });
+      }
+
+      function addText3D(p, text, color, size = 10, bias = 1) {
+        const v = rotPoint(p, state.yaw, state.pitch);
+        drawList.push({ type: 'text', v, z: v[2] + bias, text, color, size });
+      }
+
+      // 繪製一塊「後掠雙翼」板層（分塊避免凹形與 Z-fighting）
+      function drawSweptWingLayer(zCenter, thick, hex, opts = {}) {
+        // 1. 北端凸出公頭頸部 (X: -9..+9, Y: -21..-9)
+        addBox(0, -15, zCenter, 18.05, 12.05, thick, hex, opts);
+        // 2. 中央直通主幹橋 (X: -12..+12, Y: -9..+15) 細分 2×2
+        addBox(-6, -3, zCenter, 12.05, 12.05, thick, hex, opts);
+        addBox( 6, -3, zCenter, 12.05, 12.05, thick, hex, opts);
+        addBox(-6,  9, zCenter, 12.05, 12.05, thick, hex, opts);
+        addBox( 6,  9, zCenter, 12.05, 12.05, thick, hex, opts);
+        // 3. 左翼 (X: -33..-12, Y: -9..+39) 細分 3 段
+        addBox(-22.5, -1, zCenter, 21.05, 16.05, thick, hex, opts);
+        addBox(-22.5, 15, zCenter, 21.05, 16.05, thick, hex, opts);
+        addBox(-22.5, 31, zCenter, 21.05, 16.05, thick, hex, opts);
+        // 4. 右翼 (X: +12..+33, Y: -9..+39) 細分 3 段
+        addBox( 22.5, -1, zCenter, 21.05, 16.05, thick, hex, opts);
+        addBox( 22.5, 15, zCenter, 21.05, 16.05, thick, hex, opts);
+        addBox( 22.5, 31, zCenter, 21.05, 16.05, thick, hex, opts);
+      }
+
+      // 輪廓外框線
+      function drawSweptOutline(z, color, width = 1.1) {
+        const pts = [
+          [-9, -21, z], [9, -21, z], [9, -9, z], [33, -9, z], [33, 39, z],
+          [12, 39, z], [12, 15, z], [-12, 15, z], [-12, 39, z], [-33, 39, z],
+          [-33, -9, z], [-9, -9, z], [-9, -21, z]
+        ];
+        addCurve3D(pts, color, width, 0.5);
+      }
+
+      function buildScene() {
+        drawList = [];
+        const Z = getLayerZs();
+        const exp = state.explodeVal;
+        const t = state.time;
+        const topFacing = state.pitch >= 0;
+        const topB = topFacing ? 1.4 : -1.4;
+        const botB = topFacing ? -1.4 : 1.4;
+
+        // 1. 6 層 PCB 本體（正常 1.6mm 實體 vs 6 層完整爆炸透視）
+        if (exp > 0.04) {
+          drawSweptWingLayer(Z.L6, 0.28, '#133a4c', { alpha: 0.74 });
+          drawSweptWingLayer(Z.L5, 0.22, '#9a6b2f', { alpha: 0.45, metallic: true });
+          drawSweptWingLayer(Z.L4, 0.22, '#7c3aed', { alpha: 0.34 });
+          drawSweptWingLayer(Z.L3, 0.24, '#0f5132', { alpha: 0.48 });
+          drawSweptWingLayer(Z.L2, 0.22, '#b47b34', { alpha: 0.48, metallic: true });
+          drawSweptWingLayer(Z.L1, 0.28, '#164e63', { alpha: 0.78 });
+
+          drawSweptOutline(Z.L1 + 0.16, 'rgba(56,189,248,0.55)', 1.1);
+          drawSweptOutline(Z.L3 + 0.14, 'rgba(52,211,153,0.65)', 1.0);
+          drawSweptOutline(Z.L6 - 0.16, 'rgba(167,139,250,0.50)', 1.1);
+
+          // 6 層右側層名標記
+          addText3D([42, -9, Z.L1], 'L1 F.Cu (TX1/RX2)', '#38bdf8', 9.5, 2.0);
+          addText3D([42, -9, Z.L2], 'L2 GND + Anti-pad', '#fbbf24', 9.2, 2.0);
+          addText3D([42, -9, Z.L3], 'L3 In2 (50Ω 立交橋)', '#34d399', 9.5, 2.0);
+          addText3D([42, -9, Z.L4], 'L4 PWR / GND', '#c084fc', 9.0, 2.0);
+          addText3D([42, -9, Z.L5], 'L5 GND + Anti-pad', '#fbbf24', 9.2, 2.0);
+          addText3D([42, -9, Z.L6], 'L6 B.Cu (RX1/TX2)', '#a78bfa', 9.5, 2.0);
+
+          // L2 & L5 反焊盤 Anti-pad 黃框示意（位在取樣電阻正下方）
+          for (const [zGnd, y0, y1] of [[Z.L2 + 0.15, -5.5, 4.5], [Z.L5 - 0.15, 4.5, 13.0]]) {
+            for (const sx of [-1, 1]) {
+              const x1 = sx * 1.0, x2 = sx * 8.5;
+              const a = Math.min(x1, x2), b = Math.max(x1, x2);
+              addCurve3D([[a, y0, zGnd], [b, y0, zGnd], [b, y1, zGnd], [a, y1, zGnd], [a, y0, zGnd]], '#facc15', 1.6, 1.0);
+            }
+          }
+        } else {
+          drawSweptWingLayer(0, 1.6, '#143c4d');
+          drawSweptOutline(0.84, 'rgba(148,163,184,0.38)', 1.2);
+          drawSweptOutline(-0.84, 'rgba(148,163,184,0.28)', 1.0);
+        }
+
+        // 2. 四角 M3 支撐銅柱（保護 DUT Type-C 母座不被 8 顆 SMA 重量折斷）
+        const standoffs = [[-17, -4], [17, -4], [-17, 34], [17, 34]];
+        for (const [sx, sy] of standoffs) {
+          addCylinder(sx, sy, Z.L1 + 0.25, 2.6, 0.3, 'z', '#e2b74c', 8, { metallic: true, bias: topB });
+          addCylinder(sx, sy, Z.L6 - 4.2, 2.2, 7.2, 'z', '#cbd5e1', 8, { metallic: true }); // 下方承重銅柱腳
+          addCylinder(sx, sy, Z.L1 + 0.3, 1.4, 0.4, 'z', '#0f172a', 8, { bias: topB + 0.2 });
+        }
+
+        // 3. 北端：J164 CM010-A013R0B17 Type-C 公頭（插 DUT）
+        const zTop = Z.L1 + 0.2;
+        const zBot = Z.L6 - 0.2;
+        addBox(0, -19.5, zTop + 1.0, 11.4, 5.2, 4.4, '#94a3b8', { metallic: true, stroke: 'rgba(15,23,42,0.3)' });
+        addBox(0, -25.8, zTop + 1.0, 8.4, 7.8, 2.6, '#cbd5e1', { metallic: true, stroke: 'rgba(15,23,42,0.35)' });
+        addBox(0, -29.6, zTop + 1.0, 7.0, 0.8, 1.6, '#1e293b');
+
+        // 4. 南端中央：J165 Same Sky UJ40 Type-C 母座（面向南側 24 mm U 型槽）
+        addBox(0, 13.5, zTop + 1.8, 9.2, 8.8, 3.6, '#cbd5e1', { metallic: true, stroke: 'rgba(15,23,42,0.35)' });
+        addBox(0, 17.8, zTop + 1.8, 7.6, 0.8, 2.3, '#0f172a');
+        addBox(0, 16.5, zTop + 1.8, 6.2, 2.4, 0.6, '#334155');
+
+        // 5. 四對 85 Ω 差動直通主線（完全繼承 B04：F.Cu=TX1±/RX2±，B.Cu=RX1±/TX2±）
+        const yS = -16.8, yE = 9.8;
+        const zT = Z.L1 + 0.24, zB = Z.L6 - 0.24, zM = Z.L3 + 0.16;
+
+        // 頂層主線 TX1± (左) & RX2± (右)
+        addCurve3D([[-2.8, yS, zT], [-4.2, -12, zT], [-4.2, 5, zT], [-2.8, yE, zT]], '#f59e0b', 2.4, topB); // TX1+
+        addCurve3D([[-1.6, yS, zT], [-2.2, -12, zT], [-2.2, 5, zT], [-1.6, yE, zT]], '#fbbf24', 2.4, topB); // TX1-
+        addCurve3D([[ 1.6, yS, zT], [ 2.2, -12, zT], [ 2.2, 5, zT], [ 1.6, yE, zT]], '#38bdf8', 2.4, topB); // RX2-
+        addCurve3D([[ 2.8, yS, zT], [ 4.2, -12, zT], [ 4.2, 5, zT], [ 2.8, yE, zT]], '#7dd3fc', 2.4, topB); // RX2+
+
+        // 底層主線 RX1± (左) & TX2± (右)
+        addCurve3D([[-2.8, yS, zB], [-4.2, -12, zB], [-4.2, 5, zB], [-2.8, yE, zB]], '#a78bfa', 2.2, botB); // RX1+
+        addCurve3D([[-1.6, yS, zB], [-2.2, -12, zB], [-2.2, 5, zB], [-1.6, yE, zB]], '#c4b5fd', 2.2, botB); // RX1-
+        addCurve3D([[ 1.6, yS, zB], [ 2.2, -12, zB], [ 2.2, 5, zB], [ 1.6, yE, zB]], '#f472b6', 2.2, botB); // TX2-
+        addCurve3D([[ 2.8, yS, zB], [ 4.2, -12, zB], [ 4.2, 5, zB], [ 2.8, yE, zB]], '#f9a8d4', 2.2, botB); // TX2+
+
+        // 6. 四組路線 B 完整取樣電路（0201 R_tap + L3 立交橋 + 0201 隔直電容 + 8 顆 Edge-Launch SMA）
+        function drawTapGroup(side, isTop, colP, colN, laneKey) {
+          const s = side === 'L' ? -1 : 1; // -1 左翼, +1 右翼
+          const zSig = isTop ? zT : zB;
+          const bSig = isTop ? topB : botB;
+          const zComp = isTop ? (Z.L1 + 0.6) : (Z.L6 - 0.6);
+          const ySma1 = isTop ? -3.0 : 22.5;
+          const ySma2 = isTop ?  9.5 : 35.0;
+          const yTapOut = isTop ? -3.0 : 4.5;      // 外側線取樣 Y
+          const yTapIn  = isTop ?  1.5 : 8.5;      // 內側線取樣 Y（朝中央走廊）
+          const yL3     = isTop ?  3.5 : 10.8;     // L3 立交橋穿線 Y（完全錯開！）
+          const isAct   = state.activeLane === laneKey;
+
+          // (A) 外側線：0201 Flip-Chip R_tap 緊貼主線邊緣 (X=s*4.2 -> s*7.2) + 0201 隔直電容 (X=s*8.2..10.8)
+          addBox(s * 5.7, yTapOut, zComp, 2.6, 1.4, 0.9, '#111827', { stroke: 'rgba(255,255,255,0.28)' });
+          addBox(s * 9.5, yTapOut, zComp, 2.4, 1.4, 0.9, '#b45309', { stroke: 'rgba(254,243,199,0.32)' });
+          addLine3D([s * 7.0, yTapOut, zSig], [s * 8.3, yTapOut, zSig], colP, 1.8, bSig);
+
+          // 50 Ω 取樣線 (5.3/6.5 mil) 直達外翼 SMA1
+          const pOut = isTop
+            ? [[s * 10.7, yTapOut, zSig], [s * 24, ySma1, zSig], [s * 33, ySma1, zSig]]
+            : [[s * 10.7, yTapOut, zSig], [s * 16, yTapOut, zSig], [s * 25, ySma1, zSig], [s * 33, ySma1, zSig]];
+          addCurve3D(pOut, colP, isAct ? 2.5 : 1.7, bSig);
+
+          // (B) 內側線：0201 Flip-Chip R_tap 朝中央走廊伸出 (X=s*2.2 -> s*0.6，不跨線！)
+          addBox(s * 1.4, yTapIn, zComp, 1.5, 2.1, 0.9, '#111827', { stroke: 'rgba(255,255,255,0.28)' });
+          // 電阻隔離後打全通孔下/上 L3 (In2.Cu, 50Ω)！
+          const vx1 = s * 0.9, vy1 = yL3;
+          const vx2 = s * 11.2, vy2 = yL3;
+          addLine3D([s * 1.4, yTapIn, zSig], [vx1, vy1, zSig], colN, 1.6, bSig);
+          // 兩顆 20/10 mil 全通孔柱體（穿透 L1..L6）
+          addCylinder(vx1, vy1, 0, 0.6, Math.abs(Z.L1 - Z.L6) + 0.5, 'z', '#facc15', 7, { metallic: true });
+          addCylinder(vx2, vy2, 0, 0.6, Math.abs(Z.L1 - Z.L6) + 0.5, 'z', '#facc15', 7, { metallic: true });
+          // L3 內層 50 Ω 立交橋（亮翠綠高亮，爆炸檢視超清晰！）
+          addLine3D([vx1, vy1, zM], [vx2, vy2, zM], '#34d399', isAct ? 2.6 : 1.9, 0.6);
+          // 回到原層後接 0201 寬頻隔直電容 → 50 Ω 等長走線達 SMA2
+          addBox(s * 13.4, vy2, zComp, 2.4, 1.4, 0.9, '#b45309', { stroke: 'rgba(254,243,199,0.32)' });
+          addLine3D([vx2, vy2, zSig], [s * 12.2, vy2, zSig], colN, 1.8, bSig);
+          const pIn = [[s * 14.6, vy2, zSig], [s * 24, ySma2, zSig], [s * 33, ySma2, zSig]];
+          addCurve3D(pIn, colN, isAct ? 2.5 : 1.7, bSig);
+
+          // (C) 兩顆 1.6mm Edge-Launch SMA 接頭（底層的翻轉焊接於 B.Cu！）
+          for (const ys of [ySma1, ySma2]) {
+            const zSma = isTop ? (Z.L1 + 0.1) : (Z.L6 - 0.1);
+            const bodyCol = isAct ? '#f59e0b' : (isTop ? '#ca8a04' : '#a16207');
+            // 夾板基座
+            addBox(s * 34.8, ys, zSma, 4.0, 6.2, 4.6, bodyCol, { metallic: true, stroke: 'rgba(120,53,15,0.45)' });
+            // 外螺紋圓筒
+            addCylinder(s * 39.8, ys, zSma, 2.5, 6.2, 'x', isAct ? '#fbbf24' : '#d97706', 10, { metallic: true });
+            // 中心金針（朝板內 Launch 端對齊表層或底層）
+            addCylinder(s * 32.4, ys, zSig, 0.35, 1.8, 'x', '#fef08a', 6, { metallic: true });
+          }
+
+          // (D) 若此組為目前選中 Lane，畫出動態訊號粒子 + 接上 Keysight MX0105A！
+          if (isAct) {
+            // 主線 20 Gbps 粒子
+            for (let i = 0; i < 4; i++) {
+              const ph = (t * 0.48 + i / 4) % 1;
+              const py = yS + ph * (yE - yS);
+              addDot3D([s * 4.2, py, zSig + (isTop ? 0.4 : -0.4)], '#fef08a', 3.1, true, bSig + 0.6);
+              addDot3D([s * 2.2, py, zSig + (isTop ? 0.4 : -0.4)], '#38bdf8', 3.1, true, bSig + 0.6);
+            }
+            // 分壓取樣訊號粒子進 SMA
+            for (let i = 0; i < 3; i++) {
+              const ph = (t * 0.68 + i / 3) % 1;
+              const px1 = s * (5.7 + ph * 34);
+              const py1 = yTapOut + (ySma1 - yTapOut) * Math.min(1, ph * 1.4);
+              addDot3D([px1, py1, zSig + (isTop ? 0.5 : -0.5)], '#fb923c', 2.3, true, bSig + 0.8);
+              // 內側經 L3 立交橋
+              if (ph < 0.35) {
+                const u = ph / 0.35;
+                addDot3D([vx1 + (vx2 - vx1) * u, vy1, zM + 0.3], '#34d399', 2.4, true, 1.1);
+              } else {
+                const u = (ph - 0.35) / 0.65;
+                addDot3D([vx2 + (s * 40 - vx2) * u, vy2 + (ySma2 - vy2) * u, zSig + (isTop ? 0.5 : -0.5)], '#38bdf8', 2.3, true, bSig + 0.8);
+              }
+            }
+
+            // MX0105A 雙半剛彎管同軸線 + 探頭本體
+            const yMid = (ySma1 + ySma2) * 0.5;
+            const zProbe = isTop ? (Z.L1 + 0.8) : (Z.L6 - 0.8);
+            const xC0 = s * 43.0, xC1 = s * 47.0, xC2 = s * 50.5;
+            addCurve3D([[xC0, ySma1, zProbe], [xC1, ySma1, zProbe], [xC2, yMid - 4.0, zProbe]], '#cbd5e1', 3.0, 0.8);
+            addCurve3D([[xC0, ySma2, zProbe], [xC1, ySma2, zProbe], [xC2, yMid + 4.0, zProbe]], '#cbd5e1', 3.0, 0.8);
+
+            addBox(s * 58.0, yMid, zProbe, 15.0, 16.5, 5.0, '#1e293b', { stroke: 'rgba(148,163,184,0.38)' });
+            addCylinder(s * 50.2, yMid - 4.0, zProbe, 1.7, 2.0, 'x', '#e2e8f0', 8, { metallic: true });
+            addCylinder(s * 50.2, yMid + 4.0, zProbe, 1.7, 2.0, 'x', '#e2e8f0', 8, { metallic: true });
+            addCylinder(s * 50.2, yMid, zProbe, 1.1, 1.8, 'x', '#facc15', 8, { metallic: true }); // V_term
+            addText3D([s * 58.0, yMid, zProbe + (isTop ? 3.4 : -3.4)], 'MX0105A', '#f8fafc', 9.2, 2.0);
+          }
+        }
+
+        drawTapGroup('L', true,  '#f59e0b', '#fbbf24', 'TX1');
+        drawTapGroup('L', false, '#a78bfa', '#c4b5fd', 'RX1');
+        drawTapGroup('R', true,  '#7dd3fc', '#38bdf8', 'RX2');
+        drawTapGroup('R', false, '#f9a8d4', '#f472b6', 'TX2');
+
+        // 7. Sideband Trigger 排針（右翼內側南端）與 紅色 VBUS 電流鉤環（左翼內側南端）
+        addBox(16.5, 22.5, Z.L1 + 1.2, 3.0, 15.0, 2.0, '#1e293b', { stroke: 'rgba(255,255,255,0.14)' });
+        for (let i = 0; i < 5; i++) {
+          addCylinder(16.5, 16.8 + i * 2.8, Z.L1 + 4.0, 0.5, 4.8, 'z', '#facc15', 6, { metallic: true });
+        }
+        // 紅色 VBUS 鉤環
+        const vPts = [];
+        for (let i = 0; i <= 12; i++) {
+          const ang = (i / 12) * Math.PI;
+          vPts.push([-16.5, 22.5 + Math.cos(ang) * 5.2, Z.L1 + 0.4 + Math.sin(ang) * 8.5]);
+        }
+        addCurve3D(vPts, '#ef4444', 2.8, 1.0);
+      }
+
+      let projectedPins = [];
+
+      function render() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = stageWrap.clientWidth;
+        const h = stageWrap.clientHeight;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const ease = 0.14;
+        state.explodeVal += ((state.exploded ? 1 : 0) - state.explodeVal) * 0.12;
+        if (!state.dragging) {
+          state.yaw += (state.goalYaw - state.yaw) * ease;
+          state.pitch += (state.goalPitch - state.pitch) * ease;
+        }
+        state.zoom += (state.goalZoom - state.zoom) * ease;
+        for (let i = 0; i < 3; i++) state.target[i] += (state.goalTarget[i] - state.target[i]) * ease;
+        state.time += 0.016;
+
+        // 淡色參考格線
+        ctx.save();
+        ctx.strokeStyle = theme.grid;
+        ctx.lineWidth = 1;
+        const gz = -14;
+        for (let g = -60; g <= 60; g += 20) {
+          const p1 = project(rotPoint([g, -40, gz], state.yaw, state.pitch), w, h);
+          const p2 = project(rotPoint([g, 55, gz], state.yaw, state.pitch), w, h);
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+          const q1 = project(rotPoint([-60, g + 5, gz], state.yaw, state.pitch), w, h);
+          const q2 = project(rotPoint([60, g + 5, gz], state.yaw, state.pitch), w, h);
+          ctx.beginPath(); ctx.moveTo(q1.x, q1.y); ctx.lineTo(q2.x, q2.y); ctx.stroke();
+        }
+        ctx.restore();
+
+        buildScene();
+        drawList.sort((a, b) => a.z - b.z);
+
+        for (const item of drawList) {
+          if (item.type === 'poly') {
+            const pts = item.vpts.map(vp => project(vp, w, h));
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+            ctx.closePath();
+            ctx.fillStyle = item.fill;
+            ctx.fill();
+            if (item.stroke) {
+              ctx.strokeStyle = item.stroke;
+              ctx.lineWidth = item.lineWidth;
+              ctx.stroke();
+            }
+          } else if (item.type === 'line') {
+            const a = project(item.v1, w, h);
+            const b = project(item.v2, w, h);
+            ctx.save();
+            ctx.beginPath();
+            if (item.dashed) ctx.setLineDash([4, 3]);
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = item.color;
+            ctx.lineWidth = Math.max(0.9, item.width * ((a.scale + b.scale) * 0.25));
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.restore();
+          } else if (item.type === 'dot') {
+            const p = project(item.v, w, h);
+            const r = Math.max(1.5, item.radius * p.scale * 0.32);
+            ctx.save();
+            if (item.glow) { ctx.shadowColor = item.color; ctx.shadowBlur = 8; }
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            ctx.fillStyle = item.color;
+            ctx.fill();
+            ctx.restore();
+          } else if (item.type === 'text') {
+            const p = project(item.v, w, h);
+            ctx.save();
+            ctx.font = `600 ${Math.max(10, Math.round(item.size * Math.min(1.2, p.scale * 0.42)))}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+            ctx.fillStyle = item.color;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(item.text, p.x, p.y);
+            ctx.restore();
+          }
+        }
+
+        // 3D 熱點標註
+        const hotspots = getHotspots();
+        projectedPins = [];
+        for (const hs of hotspots) {
+          const p = project(rotPoint(hs.pos, state.yaw, state.pitch), w, h);
+          const isSel = state.selectedPin === hs.id;
+          const isHov = state.hoverPin === hs.id;
+          projectedPins.push({ hs, x: p.x, y: p.y });
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, isSel || isHov ? 6.2 : 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = isSel ? theme.primary : (isHov ? theme.warning : theme.calloutBg);
+          ctx.fill();
+          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = isSel ? '#ffffff' : theme.primary;
+          ctx.stroke();
+
+          if (w >= 460 || isSel || isHov) {
+            ctx.font = '500 12px system-ui, -apple-system, sans-serif';
+            const tw = ctx.measureText(hs.label).width;
+            const bx = Math.max(6, Math.min(w - tw - 16, p.x + 8));
+            const by = Math.max(28, Math.min(h - 30, p.y - 10));
+            ctx.beginPath();
+            ctx.moveTo(p.x + 4, p.y);
+            ctx.lineTo(bx, by + 9);
+            ctx.strokeStyle = isSel ? theme.primary : theme.calloutBorder;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.roundRect(bx, by, tw + 10, 20, 5);
+            ctx.fillStyle = isSel ? theme.primary : theme.calloutBg;
+            ctx.fill();
+            ctx.strokeStyle = isSel ? theme.primary : theme.calloutBorder;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.fillStyle = isSel ? theme.primaryFg : theme.fg;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(hs.label, bx + 5, by + 10.5);
+          }
+          ctx.restore();
+        }
+
+        const btnTheme = document.getElementById('btn-theme');
+      if (btnTheme) {
+        btnTheme.addEventListener('click', () => {
+          document.documentElement.classList.toggle('light');
+          window.dispatchEvent(new Event('themechange'));
+        });
+      }
+      requestAnimationFrame(render);
+      }
+
+      // 指標與觸控互動
+      function coords(e) {
+        const r = canvas.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      }
+      function hitPin(mx, my) {
+        let best = null, bd = 18;
+        for (const p of projectedPins) {
+          const d = Math.hypot(mx - p.x, my - p.y);
+          if (d < bd) { bd = d; best = p.hs; }
+        }
+        return best;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        state.dragging = true;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+        state.dragDist = 0;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        const pos = coords(e);
+        if (state.dragging) {
+          const dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
+          state.lastX = e.clientX; state.lastY = e.clientY;
+          state.dragDist += Math.hypot(dx, dy);
+          state.yaw += dx * 0.01;
+          state.pitch = Math.max(-1.45, Math.min(1.45, state.pitch + dy * 0.01));
+          state.goalYaw = state.yaw;
+          state.goalPitch = state.pitch;
+        } else {
+          const h = hitPin(pos.x, pos.y);
+          state.hoverPin = h ? h.id : null;
+          canvas.style.cursor = h ? 'pointer' : 'grab';
+        }
+      });
+      canvas.addEventListener('pointerup', (e) => {
+        if (!state.dragging) return;
+        state.dragging = false;
+        if (state.dragDist < 6) {
+          const hit = hitPin(coords(e).x, coords(e).y);
+          if (hit) {
+            state.selectedPin = hit.id;
+            infoBadge.textContent = hit.badge;
+            infoText.textContent = hit.text;
+            infoMetrics.textContent = hit.metrics;
+          } else {
+            state.selectedPin = null;
+            updateUI();
+          }
+        }
+      });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        state.goalZoom = Math.max(0.55, Math.min(2.6, state.goalZoom * (e.deltaY > 0 ? 0.92 : 1.09)));
+      }, { passive: false });
+
+      // 控制列事件
+      document.querySelectorAll('.lane-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeLane = btn.dataset.lane;
+          state.selectedPin = null;
+          const meta = LANE_META[state.activeLane];
+          if (!state.zoomedTap) {
+            state.goalYaw = meta.side === 'L' ? -0.58 : 0.58;
+            state.goalPitch = meta.layer === 'T' ? 0.62 : -0.62;
+          }
+          updateUI();
+        });
+      });
+
+      btnExplode.addEventListener('click', () => {
+        state.exploded = !state.exploded;
+        if (state.exploded && Math.abs(state.goalPitch) > 1.05) state.goalPitch = 0.42;
+        updateUI();
+      });
+
+      btnZoomTap.addEventListener('click', () => {
+        state.zoomedTap = !state.zoomedTap;
+        if (state.zoomedTap) {
+          state.exploded = true;
+          state.goalTarget = [-5, 4, 2];
+          state.goalYaw = -0.45;
+          state.goalPitch = 0.52;
+          state.goalZoom = 1.95;
+        } else {
+          state.exploded = false;
+          state.goalTarget = [0, 8, 0];
+          state.goalYaw = -0.58;
+          state.goalPitch = 0.62;
+          state.goalZoom = 0.96;
+        }
+        updateUI();
+      });
+
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const v = btn.dataset.view;
+          state.zoomedTap = false;
+          state.goalTarget = [0, 8, 0];
+          state.goalZoom = 0.96;
+          if (v === 'iso') { state.goalYaw = -0.58; state.goalPitch = 0.62; }
+          else if (v === 'top') { state.goalYaw = 0.0; state.goalPitch = 1.44; }
+          else if (v === 'bottom') { state.goalYaw = 0.0; state.goalPitch = -1.42; }
+          else if (v === 'side') { state.goalYaw = -1.45; state.goalPitch = 0.16; }
+          updateUI();
+        });
+      });
+
+      // Release Note Modal
+      btnReleaseNote.addEventListener('click', () => releaseModal.classList.remove('hidden'));
+      btnCloseModal.addEventListener('click', () => releaseModal.classList.add('hidden'));
+      releaseModal.addEventListener('click', (e) => { if (e.target === releaseModal) releaseModal.classList.add('hidden'); });
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') releaseModal.classList.add('hidden'); });
+
+      updateUI();
+      const btnTheme = document.getElementById('btn-theme');
+      if (btnTheme) {
+        btnTheme.addEventListener('click', () => {
+          document.documentElement.classList.toggle('light');
+          window.dispatchEvent(new Event('themechange'));
+        });
+      }
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

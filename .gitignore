@@ -1,0 +1,18 @@
+# 既有參考專案（體積 245 MB，已於 README 附上原 GitHub 連結）
+PCB_DPC_Fixture/
+
+# 作業系統與編輯器暫存檔
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# KiCad 備份與自動鎖定檔（預先為後續 KiCad 專案準備）
+*-backups/
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*.bak
+*.lck
+fp-info-cache
+~*.lck
